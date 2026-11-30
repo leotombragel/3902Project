@@ -1,29 +1,19 @@
-using System;
 using Microsoft.Xna.Framework;
 
-namespace CSE3902Project.Game.Entity.State;
+namespace CSE3902Project.Game.Entity.State.Wallmaster_States;
 
-public class WallmasterMovingUpState : IState
+public class WallmasterMovingUpState : StateBase
 {
     private readonly WallmasterEnemy _wallmasterEnemy;
-    
+
     public WallmasterMovingUpState(WallmasterEnemy enemy)
     {
         _wallmasterEnemy = enemy;
     }
 
-    public string AnimationName => "WallmasterMovingUpState";
+    public override string AnimationName => "WallmasterMovingUpState";
 
-    public void Enter()
-    {
-    }
-
-    public void Update(GameTime gameTime)
-    {
-        
-    }
-
-    public void Exit()
+    public override void Update(GameTime gameTime)
     {
     }
 }

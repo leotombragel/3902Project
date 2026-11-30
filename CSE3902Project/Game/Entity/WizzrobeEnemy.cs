@@ -7,6 +7,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Collections.Generic;
+using CSE3902Project.Game.Entity.State.Wizzrobe_States;
 
 namespace CSE3902Project.Game.Entity;
 

@@ -1,9 +1,8 @@
-using System;
 using Microsoft.Xna.Framework;
 
-namespace CSE3902Project.Game.Entity.State;
+namespace CSE3902Project.Game.Entity.State.Keese_States;
 
-public class KeeseDeadState : IState
+public class KeeseDeadState : StateBase
 {
     private readonly KeeseEnemy _keeseEnemy;
     
@@ -12,18 +11,10 @@ public class KeeseDeadState : IState
         _keeseEnemy = enemy;
     }
 
-    public string AnimationName => "KeeseDead";
+    public override string AnimationName => "KeeseDead";
 
-    public void Enter()
-    {
-    }
-
-    public void Update(GameTime gameTime)
+    public override void Update(GameTime gameTime)
     {
         
-    }
-
-    public void Exit()
-    {
     }
 }

@@ -1,9 +1,8 @@
-using System;
 using Microsoft.Xna.Framework;
 
-namespace CSE3902Project.Game.Entity.State;
+namespace CSE3902Project.Game.Entity.State.Stalfo_States;
 
-public class StalfoDeadState : IState
+public class StalfoDeadState : StateBase
 {
     private readonly StalfoEnemy _stalfoEnemy;
     
@@ -12,18 +11,10 @@ public class StalfoDeadState : IState
         _stalfoEnemy = enemy;
     }
 
-    public string AnimationName => "StalfoDead";
+    public override string AnimationName => "StalfoDead";
 
-    public void Enter()
-    {
-    }
-
-    public void Update(GameTime gameTime)
+    public override void Update(GameTime gameTime)
     {
         
-    }
-
-    public void Exit()
-    {
     }
 }

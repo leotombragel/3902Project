@@ -1,12 +1,12 @@
+using System.Collections.Generic;
 using CSE3902Project.Game.Audio;
 using CSE3902Project.Game.Collision;
 using CSE3902Project.Game.Damage;
 using CSE3902Project.Game.Entity.State;
+using CSE3902Project.Game.Entity.State.Wallmaster_States;
 using CSE3902Project.Game.Graphics;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using System;
-using System.Collections.Generic;
 
 namespace CSE3902Project.Game.Entity;
 
@@ -15,25 +15,15 @@ namespace CSE3902Project.Game.Entity;
 /// </summary>
 public class WallmasterEnemy : StatefulEntityBase, IEnemy
 {
-    //movement
-    public Vector2 Velocity { get; private set; }
-    public Vector2 Position { get; private set; }
-    private int StartingPosY = 70;
     private const int StartingPosX = 600;
-    public IHurtbox _bodyHurtbox { get; }
-    private WallmasterStageCollision _stageCollision;
 
     //animation
     private readonly AnimationController _animationController;
+    private readonly int StartingPosY = 70;
+    private int TrackingBuffer;
     public Player _player;
-    private int TrackingBuffer = 0;
-    public Sprite Sprite { get; set; }
-    public SpriteAnimation Animation { get; set; }
-
-    //state
-    public bool IsFacingLeft { get; private set; }
-    public bool IsDead { get; set; } // for list culling later
-    private int deadAnimationBuffer = 0;
+    private WallmasterStageCollision _stageCollision;
+    private int deadAnimationBuffer;
 
     public WallmasterEnemy(Player player, Vector2 spawnPosition)
     {
@@ -48,10 +38,16 @@ public class WallmasterEnemy : StatefulEntityBase, IEnemy
         _bodyHurtbox = new BodyHurtbox(this, new Point(0, 0), new Point(34, 40));
     }
 
-    public void SetStageCollision(WallmasterStageCollision stageCollision)
-    {
-        _stageCollision = stageCollision;
-    }
+    //movement
+    public Vector2 Velocity { get; private set; }
+    public Sprite Sprite { get; set; }
+    public Vector2 Position { get; private set; }
+    public IHurtbox _bodyHurtbox { get; }
+    public SpriteAnimation Animation { get; set; }
+
+    //state
+    public bool IsFacingLeft { get; private set; }
+    public bool IsDead { get; set; } // for list culling later
 
     public void TakeDamage(DamageInfo damageInfo)
     {
@@ -68,14 +64,16 @@ public class WallmasterEnemy : StatefulEntityBase, IEnemy
 
     public virtual void Update(GameTime gameTime)
     {
-        if (CurrentState is not WallmasterDeadState){
+        if (CurrentState is not WallmasterDeadState)
+        {
             _animationController.Update(gameTime);
             Animation?.Update(gameTime);
             CurrentState.Update(gameTime);
 
             UpdatePosition();
         }
-        else{
+        else
+        {
             if (deadAnimationBuffer < 8)
             {
                 deadAnimationBuffer++;
@@ -83,8 +81,9 @@ public class WallmasterEnemy : StatefulEntityBase, IEnemy
                 Animation?.Update(gameTime);
                 CurrentState.Update(gameTime);
             }
-            else{
-                SoundEffectFactory Sound = SoundEffectFactory.Instance;
+            else
+            {
+                var Sound = SoundEffectFactory.Instance;
                 Sound.PlayEnemyDeathSFX();
                 IsDead = true;
                 //play pop animation here
@@ -94,62 +93,59 @@ public class WallmasterEnemy : StatefulEntityBase, IEnemy
 
     public IEnumerable<IHurtbox> Hurtboxes
     {
-         get { yield return _bodyHurtbox; }
+        get { yield return _bodyHurtbox; }
+    }
+
+
+    public void FlipDirection()
+    {
+        ChangeState(new WallmasterMovingUpState(this));
+    }
+
+    public void SetStageCollision(WallmasterStageCollision stageCollision)
+    {
+        _stageCollision = stageCollision;
     }
 
     private void UpdatePosition()
     {
-            if (CheckTrackingBuffer()) ChangeState(new WallmasterMovingDownState(this));
+        if (CheckTrackingBuffer()) ChangeState(new WallmasterMovingDownState(this));
 
-            if (CurrentState is WallmasterWaitingState)
-            {
-                if (_player.Position.X > Position.X - 10 && _player.Position.X < Position.X + 10)
-                {
-                    ChangeState(new WallmasterTrackingState(this));
-                }
-            }
-            else if (CurrentState is WallmasterTrackingState)
-            {
-                Position = new Vector2(_player.Position.X, Position.Y);
-                //will change out of this state via CheckTrackingBuffer()
-            }
-            else if (CurrentState is WallmasterMovingDownState)
-            {
-                Velocity = new Vector2(0, 3);
-                Position += Velocity;
+        if (CurrentState is WallmasterWaitingState)
+        {
+            if (_player.Position.X > Position.X - 10 && _player.Position.X < Position.X + 10)
+                ChangeState(new WallmasterTrackingState(this));
+        }
+        else if (CurrentState is WallmasterTrackingState)
+        {
+            Position = new Vector2(_player.Position.X, Position.Y);
+            //will change out of this state via CheckTrackingBuffer()
+        }
+        else if (CurrentState is WallmasterMovingDownState)
+        {
+            Velocity = new Vector2(0, 3);
+            Position += Velocity;
 
-                if (Position.Y >= 400)//back up  for if stage collision fails or he goes in a hole
-                { 
-                    ChangeState(new WallmasterMovingUpState(this));
-                }
-            }
-            else if (CurrentState is WallmasterMovingUpState)
-            {
-                Velocity = new Vector2(0, -6);
-                Position += Velocity;
+            if (Position.Y >= 400) //back up  for if stage collision fails or he goes in a hole
+                ChangeState(new WallmasterMovingUpState(this));
+        }
+        else if (CurrentState is WallmasterMovingUpState)
+        {
+            Velocity = new Vector2(0, -6);
+            Position += Velocity;
 
-                if (Position.Y <= StartingPosY)
-                {
-                    ChangeState(new WallmasterRecoverState(this));
-                }
-            }
-            else if (CurrentState is WallmasterRecoverState)
-            {
-                if (_player.Position.X > Position.X)
-                {
-                    Velocity = new Vector2(4, 0);
-                }
-                else if (_player.Position.X < Position.X)
-                {
-                    Velocity = new Vector2(-4, 0);
-                }
-                Position += Velocity;
+            if (Position.Y <= StartingPosY) ChangeState(new WallmasterRecoverState(this));
+        }
+        else if (CurrentState is WallmasterRecoverState)
+        {
+            if (_player.Position.X > Position.X)
+                Velocity = new Vector2(4, 0);
+            else if (_player.Position.X < Position.X) Velocity = new Vector2(-4, 0);
+            Position += Velocity;
 
-                if (_player.Position.X > Position.X - 10 && _player.Position.X < Position.X + 10)
-                {
-                    ChangeState(new WallmasterTrackingState(this));
-                }
-            
+            if (_player.Position.X > Position.X - 10 && _player.Position.X < Position.X + 10)
+                ChangeState(new WallmasterTrackingState(this));
+
             return;
         }
 
@@ -173,11 +169,4 @@ public class WallmasterEnemy : StatefulEntityBase, IEnemy
 
         return false;
     }
-
-
-    public void FlipDirection()
-    {
-        ChangeState(new WallmasterMovingUpState(this));
-    }
 }
-

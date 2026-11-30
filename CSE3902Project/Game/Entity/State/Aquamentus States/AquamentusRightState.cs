@@ -1,29 +1,19 @@
-using System;
 using Microsoft.Xna.Framework;
 
-namespace CSE3902Project.Game.Entity.State;
+namespace CSE3902Project.Game.Entity.State.Aquamentus_States;
 
-public class AquamentusRightState : IState
+public class AquamentusRightState : StateBase
 {
     private readonly AquamentusEnemy _aquamentusEnemy;
-    
+
     public AquamentusRightState(AquamentusEnemy enemy)
     {
         _aquamentusEnemy = enemy;
     }
 
-    public string AnimationName => "AquamentusRight";
+    public override string AnimationName => "AquamentusRight";
 
-    public void Enter()
-    {
-    }
-
-    public void Update(GameTime gameTime)
-    {
-        
-    }
-
-    public void Exit()
+    public override void Update(GameTime gameTime)
     {
     }
 }
