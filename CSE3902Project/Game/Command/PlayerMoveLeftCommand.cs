@@ -14,6 +14,6 @@ public class PlayerMoveLeftCommand : ICommand
 
     public void Execute()
     {
-        _player.MoveHorizontal(false);
+        _player.Movement.MoveHorizontal(false);
     }
 }

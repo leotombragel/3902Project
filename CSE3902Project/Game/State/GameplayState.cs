@@ -152,7 +152,7 @@ public class GameplayState : IGameState
 
     private void TryEnterPipe(PipeDirection inputDirection)
     {
-        if (!_player.IsOnGround || _player.IsDead) return;
+        if (!_player.Movement.IsOnGround || _player.IsDead) return;
 
         var playerHitbox = _player.StageHitbox;
         var entrance = _stage.PipeEntrances
@@ -162,7 +162,7 @@ public class GameplayState : IGameState
         if (entrance is null) return;
 
         Sound.PlayPipeTravelSFX();
-        _player.TeleportTo(_stage.GetPipeExitPosition(entrance));
+        _player.Movement.TeleportTo(_stage.GetPipeExitPosition(entrance));
         var pipeIndex = _stage.PipeEntrances.IndexOf(entrance);
         if (pipeIndex == 0) _isInBlackBackground = true;
         else if (pipeIndex == 1) _isInBlackBackground = false;
@@ -188,7 +188,7 @@ public class GameplayState : IGameState
 
         _player = new Player(_stage.GroundY);
         _player.Position = _stage.PlayerSpawnPosition;
-        _player.SetStageCollision(new PlayerStageCollision(_stage.SolidTiles, _stage.Bounds));
+        _player.Movement.SetStageCollision(new PlayerStageCollision(_stage.SolidTiles, _stage.Bounds));
 
         _camera = new Camera(viewport.Width, viewport.Height);
         _hud = new Hud.Hud(_player, viewport.Width);

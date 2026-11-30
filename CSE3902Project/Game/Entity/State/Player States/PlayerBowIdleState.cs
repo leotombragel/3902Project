@@ -14,7 +14,7 @@ public class PlayerBowIdleState : PlayerBowMovementState
 
     public override void Update(GameTime gameTime)
     {
-        switch (Player.Velocity.Y)
+        switch (Player.Movement.Velocity.Y)
         {
             case < 0:
                 Player.ChangeState(new PlayerBowJumpState(Player));
@@ -24,6 +24,6 @@ public class PlayerBowIdleState : PlayerBowMovementState
                 return;
         }
 
-        if (Math.Abs(Player.Velocity.X) > 0) Player.ChangeState(new PlayerBowWalkState(Player));
+        if (Math.Abs(Player.Movement.Velocity.X) > 0) Player.ChangeState(new PlayerBowWalkState(Player));
     }
 }

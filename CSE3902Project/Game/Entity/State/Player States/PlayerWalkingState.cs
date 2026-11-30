@@ -18,9 +18,9 @@ public class PlayerWalkingState : StateBase
     {
         if (_player.IsDead) return;
 
-        if (_player.Velocity.Y > 0) _player.ChangeState(new PlayerFallingState(_player));
+        if (_player.Movement.Velocity.Y > 0) _player.ChangeState(new PlayerFallingState(_player));
 
-        if (Math.Abs(_player.Velocity.X) > 0) return;
+        if (Math.Abs(_player.Movement.Velocity.X) > 0) return;
 
         _player.ChangeState(new PlayerIdleState(_player));
     }

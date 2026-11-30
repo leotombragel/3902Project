@@ -15,31 +15,31 @@ public class PlayerTileCollisionHandler
         if (side == CollisionSide.Right)
         {
             player.Position -= new Vector2(overlap.Width, 0);
-            player.Velocity = new Vector2(0, player.Velocity.Y);
+            player.Movement.Velocity = new Vector2(0, player.Movement.Velocity.Y);
         }
         else if (side == CollisionSide.Left)
         {
             player.Position += new Vector2(overlap.Width, 0);
-            player.Velocity = new Vector2(0, player.Velocity.Y);
+            player.Movement.Velocity = new Vector2(0, player.Movement.Velocity.Y);
         }
         else if (side == CollisionSide.Bottom)
         {
             //landed on the tile
             player.Position -= new Vector2(0, overlap.Height);
-            player.Velocity = new Vector2(player.Velocity.X, 0);
-            player.IsOnGround = true;
+            player.Movement.Velocity = new Vector2(player.Movement.Velocity.X, 0);
+            player.Movement.IsOnGround = true;
             player.SwitchToInactiveState();
         }
         else if (side == CollisionSide.Top)
         {
             //bumped head. if going up this also hits the tile (breaks bricks, pops items out)
-            if (player.Velocity.Y < 0)
+            if (player.Movement.Velocity.Y < 0)
             {
                 tile.HitFromBelow();
             }
 
             player.Position += new Vector2(0, overlap.Height);
-            player.Velocity = new Vector2(player.Velocity.X, 0);
+            player.Movement.Velocity = new Vector2(player.Movement.Velocity.X, 0);
         }
     }
 }

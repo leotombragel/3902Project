@@ -21,7 +21,7 @@ public class PlayerDeadState : IState
         // Sets player velocity to upwards and to some random horizontal direction.
         // This class's Update method adds extra gravity so he falls off the screen quickly, and we let Player.Decelerate
         // handle the horizontal deceleration.
-        _player.Velocity = _player.Velocity with
+        _player.Movement.Velocity = _player.Movement.Velocity with
         {
             Y = (float)(Random.Shared.NextDouble() * -5d), X = (float)(Random
                 .Shared.NextDouble() * 14d - 7d)
@@ -53,9 +53,9 @@ public class PlayerDeadState : IState
         sprite.Origin = new Vector2(width * 0.5f, width * 0.5f);
 
         // Fake gravity
-        _player.Velocity = _player.Velocity with
+        _player.Movement.Velocity = _player.Movement.Velocity with
         {
-            Y = _player.Velocity.Y + 0.1f
+            Y = _player.Movement.Velocity.Y + 0.1f
         };
 
         // Reset player once he falls off the screen. Later we can also do things like subtracting lives.
