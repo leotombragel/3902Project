@@ -1,12 +1,12 @@
+using System;
+using System.Collections.Generic;
 using CSE3902Project.Game.Audio;
 using CSE3902Project.Game.Collision;
 using CSE3902Project.Game.Damage;
-using CSE3902Project.Game.Entity.State;
+using CSE3902Project.Game.Entity.State.Keese_States;
 using CSE3902Project.Game.Graphics;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using System;
-using System.Collections.Generic;
 
 namespace CSE3902Project.Game.Entity;
 
@@ -15,25 +15,13 @@ namespace CSE3902Project.Game.Entity;
 /// </summary>
 public class KeeseEnemy : StatefulEntityBase, IEnemy
 {
-    //movement
-    public Vector2 BoxContainer { get; } //constricting values so keese doesn't fly off the screen
     private static readonly Random _rng = new();
-    public Vector2 Position { get; private set; }
+    private readonly int StartingPosX = 400; //csv file will override this
+    private readonly int StartingPosY = 100; //csv file will override this
 
     //animation
     private readonly AnimationController _animationController;
-    public IHurtbox _bodyHurtbox { get;}
-     private readonly int StartingPosX = 400; //csv file will override this
-    private readonly int StartingPosY = 100; //csv file will override this
-    public Sprite Sprite { get; set; }
-    public bool IsGoingUp { get; private set; }
-    public Vector2 Velocity { get; private set; }
-    public SpriteAnimation Animation { get; set; }
-
-    //state
-    public bool IsFacingLeft { get; private set; }
-    private int deadAnimationBuffer = 0;
-    public bool IsDead { get; set; }
+    private int deadAnimationBuffer;
 
     public KeeseEnemy(int GroundHeight)
     {
@@ -61,9 +49,21 @@ public class KeeseEnemy : StatefulEntityBase, IEnemy
         Position = spawnPosition;
     }
 
+    //movement
+    public Vector2 BoxContainer { get; } //constricting values so keese doesn't fly off the screen
+    public Sprite Sprite { get; set; }
+    public bool IsGoingUp { get; private set; }
+    public Vector2 Velocity { get; private set; }
+    public Vector2 Position { get; private set; }
+    public IHurtbox _bodyHurtbox { get; }
+    public SpriteAnimation Animation { get; set; }
+
+    //state
+    public bool IsFacingLeft { get; private set; }
+    public bool IsDead { get; set; }
+
     public void TakeDamage(DamageInfo damageInfo)
     {
-        
         ChangeState(new KeeseDeadState(this));
     }
 
@@ -83,7 +83,8 @@ public class KeeseEnemy : StatefulEntityBase, IEnemy
 
     public virtual void Update(GameTime gameTime)
     {
-        if (CurrentState is not KeeseDeadState){
+        if (CurrentState is not KeeseDeadState)
+        {
             _animationController.Update(gameTime);
             Animation?.Update(gameTime);
             CurrentState.Update(gameTime);
@@ -93,7 +94,8 @@ public class KeeseEnemy : StatefulEntityBase, IEnemy
 
             UpdatePosition();
         }
-        else{
+        else
+        {
             if (deadAnimationBuffer < 8)
             {
                 deadAnimationBuffer++;
@@ -101,13 +103,20 @@ public class KeeseEnemy : StatefulEntityBase, IEnemy
                 Animation?.Update(gameTime);
                 CurrentState.Update(gameTime);
             }
-            else{
-                SoundEffectFactory Sound = SoundEffectFactory.Instance;
+            else
+            {
+                var Sound = SoundEffectFactory.Instance;
                 Sound.PlayEnemyDeathSFX();
                 IsDead = true;
                 //play pop animation here
             }
         }
+    }
+
+    public void FlipDirection()
+    {
+        Velocity = new Vector2(-Velocity.X, Velocity.Y);
+        IsFacingLeft = !IsFacingLeft;
     }
 
     /// <summary>
@@ -165,11 +174,11 @@ public class KeeseEnemy : StatefulEntityBase, IEnemy
     {
         var temp = Velocity.X;
         IsFacingLeft = CheckHorizontalBoundary(IsFacingLeft);
-        if (temp != Velocity.X) return IsFacingLeft;//if X velocity is changed due to bounding box, return
+        if (temp != Velocity.X) return IsFacingLeft; //if X velocity is changed due to bounding box, return
 
         var n = _rng.Next(60);
         if (n == 0) IsFacingLeft = FlipHorizontal(IsFacingLeft);
-        return IsFacingLeft;//if not, give chance for random flipping
+        return IsFacingLeft; //if not, give chance for random flipping
     }
 
     public bool CheckHorizontalBoundary(bool IsFacingLeft)
@@ -202,11 +211,5 @@ public class KeeseEnemy : StatefulEntityBase, IEnemy
         }
 
         return IsFacingLeft;
-    }
-
-    public void FlipDirection()
-    {
-        Velocity = new Vector2(-Velocity.X, Velocity.Y);
-        IsFacingLeft = !IsFacingLeft;
     }
 }

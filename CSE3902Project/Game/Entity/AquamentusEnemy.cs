@@ -1,12 +1,12 @@
+using System.Collections.Generic;
 using CSE3902Project.Game.Audio;
 using CSE3902Project.Game.Collision;
 using CSE3902Project.Game.Damage;
 using CSE3902Project.Game.Entity.State;
+using CSE3902Project.Game.Entity.State.Aquamentus_States;
 using CSE3902Project.Game.Graphics;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using System;
-using System.Collections.Generic;
 
 namespace CSE3902Project.Game.Entity;
 
@@ -15,36 +15,24 @@ namespace CSE3902Project.Game.Entity;
 /// </summary>
 public class AquamentusEnemy : IEnemy
 {
-    //movement
-    public Vector2 Position { get; private set; }
-    private readonly int StartingPosY = 320;
     private const int StartingPosX = 600;
-    public IHurtbox _bodyHurtbox { get; }
+    private const int SpriteFrameHeight = 32;
+    private const int SpriteScale = 3;
+    private readonly int StartingPosY = 320;
 
     //animation
     private readonly AnimationController _animationController;
-    private const int SpriteFrameHeight = 32;
-    private const int SpriteScale = 3;
 
     // references
     private readonly Player _player;
     private readonly List<IProjectile> _projectiles;
-    public int health { get; set; }
+    private int FireballsBuffer; //timer to allow him to become visible AND THEN throw fireball
+    public int FrameBuffer = 0;
+    public int LeftRightBuffer;
+    private int deadAnimationBuffer;
 
     //projectile
     public AquamentusProjectile fireball1, fireball2, fireball3;
-    private int FireballsBuffer; //timer to allow him to become visible AND THEN throw fireball
-    public int FrameBuffer = 0;
-    public int LeftRightBuffer; 
-    public Sprite Sprite { get; set; }
-    public Vector2 Velocity { get; private set; }
-    public SpriteAnimation Animation { get; set; }
-
-    //state
-    public bool IsFacingLeft { get; private set; }
-    public IState CurrentState { get; private set; }
-    public bool IsDead { get; set; }
-    private int deadAnimationBuffer = 0;
 
     public AquamentusEnemy(Player player, List<IProjectile> projectiles)
     {
@@ -65,6 +53,21 @@ public class AquamentusEnemy : IEnemy
     {
         Position = spawnPosition - new Vector2(0, SpriteFrameHeight * SpriteScale);
     }
+
+    public int health { get; set; }
+    public Sprite Sprite { get; set; }
+
+    public Vector2 Velocity { get; private set; }
+
+    //movement
+    public Vector2 Position { get; private set; }
+    public IHurtbox _bodyHurtbox { get; }
+    public SpriteAnimation Animation { get; set; }
+
+    //state
+    public bool IsFacingLeft { get; private set; }
+    public IState CurrentState { get; private set; }
+    public bool IsDead { get; set; }
 
     // Damage
     public void TakeDamage(DamageInfo damageInfo)
@@ -88,7 +91,8 @@ public class AquamentusEnemy : IEnemy
 
     public virtual void Update(GameTime gameTime)
     {
-        if (CurrentState is not AquamentusDeadState){
+        if (CurrentState is not AquamentusDeadState)
+        {
             _animationController.Update(gameTime);
             Animation?.Update(gameTime);
             CurrentState.Update(gameTime);
@@ -98,7 +102,8 @@ public class AquamentusEnemy : IEnemy
             MoveHorizontal(IsFacingLeft);
             UpdatePosition();
         }
-        else{
+        else
+        {
             if (deadAnimationBuffer < 16)
             {
                 deadAnimationBuffer++;
@@ -106,9 +111,11 @@ public class AquamentusEnemy : IEnemy
                 Animation?.Update(gameTime);
                 CurrentState.Update(gameTime);
             }
-            else{
-                if (health == 0){
-                    SoundEffectFactory Sound = SoundEffectFactory.Instance;
+            else
+            {
+                if (health == 0)
+                {
+                    var Sound = SoundEffectFactory.Instance;
                     Sound.PlayEnemyDeathSFX();
                     IsDead = true;
                     //play pop animation
@@ -128,6 +135,13 @@ public class AquamentusEnemy : IEnemy
         CurrentState?.Exit();
         CurrentState = newState;
         CurrentState?.Enter();
+    }
+
+    public void FlipDirection()
+    {
+        if (LeftRightBuffer > 100)
+            LeftRightBuffer -= 100;
+        else if (LeftRightBuffer < 100) LeftRightBuffer += 100;
     }
 
     /// <summary>
@@ -163,18 +177,6 @@ public class AquamentusEnemy : IEnemy
             IsFacingLeft = true;
     }
 
-    public void FlipDirection()
-    {
-        if(LeftRightBuffer > 100)
-        {
-            LeftRightBuffer -= 100;
-        }
-        else if(LeftRightBuffer < 100)
-        {
-            LeftRightBuffer += 100;
-        } 
-    }
-
     private bool CheckFireballBuffer()
     {
         if (CurrentState is AquamentusLeftState || CurrentState is AquamentusRightState)
@@ -193,22 +195,18 @@ public class AquamentusEnemy : IEnemy
         return false;
     }
 
-    private Boolean isOnScreen()
+    private bool isOnScreen()
     {
-        if (_player.Position.X < Position.X - 1000 || (_player.Position.X > Position.X + 1000))
+        if (_player.Position.X < Position.X - 1000 || _player.Position.X > Position.X + 1000)
             return false;
-        else
-            return true;
+        return true;
     }
 
     private void ThrowFireball()
     {
-        SoundEffectFactory Sound = SoundEffectFactory.Instance;
+        var Sound = SoundEffectFactory.Instance;
 
-        if (isOnScreen())
-        {
-            Sound.PlayFireballSFX();
-        }
+        if (isOnScreen()) Sound.PlayFireballSFX();
         fireball1 = new AquamentusProjectile(Position.X, Position.Y, IsFacingLeft, MathHelper.ToRadians(25), this);
         _projectiles.Add(fireball1);
 

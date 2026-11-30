@@ -1,32 +1,20 @@
-using System;
 using Microsoft.Xna.Framework;
 
-namespace CSE3902Project.Game.Entity.State;
+namespace CSE3902Project.Game.Entity.State.Player_States;
 
-public class PlayerJumpingState : IState
+public class PlayerJumpingState : StateBase
 {
     private readonly Player _player;
-    
+
     public PlayerJumpingState(Player player)
     {
         _player = player;
     }
 
-    public string AnimationName => "PlayerJump";
+    public override string AnimationName => "PlayerJump";
 
-    public void Enter()
+    public override void Update(GameTime gameTime)
     {
-    }
-
-    public void Update(GameTime gameTime)
-    {
-        if (_player.Velocity.Y > 0)
-        {
-            _player.ChangeState(new PlayerFallingState(_player));
-        }
-    }
-
-    public void Exit()
-    {
+        if (_player.Movement.Velocity.Y > 0) _player.ChangeState(new PlayerFallingState(_player));
     }
 }

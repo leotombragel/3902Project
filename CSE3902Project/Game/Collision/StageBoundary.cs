@@ -20,13 +20,13 @@ public class StageBoundary
         if (box.Left < _bounds.Left)
         {
             player.Position += new Vector2(_bounds.Left - box.Left, 0);
-            player.Velocity = new Vector2(0, player.Velocity.Y);
+            player.Movement.Velocity = new Vector2(0, player.Movement.Velocity.Y);
         }
 
         if (box.Right > _bounds.Right)
         {
             player.Position -= new Vector2(box.Right - _bounds.Right, 0);
-            player.Velocity = new Vector2(0, player.Velocity.Y);
+            player.Movement.Velocity = new Vector2(0, player.Movement.Velocity.Y);
         }
     }
 }

@@ -62,17 +62,9 @@ public sealed class CollisionSystem
         }
     }
 
-
-    /// <summary>
-    ///     Checks for collision between actors (hurtboxes) and damage sources (hitboxes), applying damage when
-    ///     collision is detected.
-    /// </summary>
-    /// <param name="actors"></param>
-    /// <param name="damageSources"></param>
-    public void Update(IReadOnlyList<ICombatActor> actors, IReadOnlyList<IDamageSource> damageSources,
+    private static void UpdateHurtboxHitbox(IReadOnlyList<ICombatActor> actors, IReadOnlyList<IDamageSource> damageSources,
         IReadOnlyList<Rectangle> tileBounds)
     {
-        // Collision between hurtboxes and hitboxes
         foreach (var source in damageSources)
         {
             if (!source.IsCollisionEnabled || source.IsFinished) continue;
@@ -97,8 +89,10 @@ public sealed class CollisionSystem
                 }
             }
         }
+    }
 
-        // Collision between item users and items
+    private static void UpdateItemUserItem(IReadOnlyList<ICombatActor> actors)
+    {
         var itemUsers = actors.Where(actor => actor is IUsesItems);
         var items = actors.Where(actor => actor is IItem);
 
@@ -122,8 +116,11 @@ public sealed class CollisionSystem
                 }
             }
         }
+    }
 
-        // Collision between projectiles and tiles
+    private static void UpdateProjectileTile(IReadOnlyList<IDamageSource> damageSources,
+        IReadOnlyList<Rectangle> tileBounds)
+    {
         foreach (var source in damageSources)
         {
             if (!source.IsCollisionEnabled || source.IsFinished || source is not IProjectile) continue;
@@ -132,8 +129,10 @@ public sealed class CollisionSystem
                 if (source.Bounds.Intersects(tile))
                     source.OnHitTile();
         }
+    }
 
-        //collision between enemies
+    private static void UpdateEnemyEnemy(IReadOnlyList<ICombatActor> actors)
+    {
         var enemies = actors.Where(actor => actor is IEnemy).ToList();
         var seenCombinations = new HashSet<(ICombatActor, ICombatActor)>();
         
@@ -181,6 +180,20 @@ public sealed class CollisionSystem
         }
     }
 
+    /// <summary>
+    ///     Checks all collision cases.
+    /// </summary>
+    /// <param name="actors">List of ICombatActors in the level (players, enemies, items).</param>
+    /// <param name="damageSources">List of IDamageSources in the level (attacks, projectiles)</param>
+    /// <param name="tileBounds">List of tile locations.</param>
+    public static void Update(IReadOnlyList<ICombatActor> actors, IReadOnlyList<IDamageSource> damageSources,
+        IReadOnlyList<Rectangle> tileBounds)
+    {
+        UpdateHurtboxHitbox(actors, damageSources, tileBounds);
+        UpdateItemUserItem(actors);
+        UpdateProjectileTile(damageSources, tileBounds);
+        UpdateEnemyEnemy(actors);
+    }
 
     /// <summary>
     ///     Draws hitbox and hurtbox collision bounds for debugging purposes.

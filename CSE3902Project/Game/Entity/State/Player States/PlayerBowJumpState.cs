@@ -13,6 +13,6 @@ public class PlayerBowJumpState : PlayerBowMovementState
 
     public override void Update(GameTime gameTime)
     {
-        if (Player.Velocity.Y >= 0) Player.ChangeState(new PlayerBowFallState(Player));
+        if (Player.Movement.Velocity.Y >= 0) Player.ChangeState(new PlayerBowFallState(Player));
     }
 }

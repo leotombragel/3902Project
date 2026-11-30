@@ -1,9 +1,8 @@
-using System;
 using Microsoft.Xna.Framework;
 
-namespace CSE3902Project.Game.Entity.State;
+namespace CSE3902Project.Game.Entity.State.Player_States;
 
-public class PlayerThrowState : IState
+public class PlayerThrowState : StateBase
 {
     private readonly Player _player;
     private const float LastFrameHoldDuration = 0.3f;
@@ -15,14 +14,9 @@ public class PlayerThrowState : IState
         _player = player;
     }
 
-    public string AnimationName => "PlayerThrow";
+    public override string AnimationName => "PlayerThrow";
 
-    public void Enter()
-    {
-        // Do something with hitbox
-    }
-
-    public void Update(GameTime gameTime)
+    public override void Update(GameTime gameTime)
     {
         if (!_animationStarted)
         {
@@ -39,10 +33,5 @@ public class PlayerThrowState : IState
         {
             _player.SwitchToInactiveState();
         }
-    }
-
-    public void Exit()
-    {
-        // Revert hitbox to normal
     }
 }

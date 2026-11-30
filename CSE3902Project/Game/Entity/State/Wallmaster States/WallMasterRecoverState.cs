@@ -1,9 +1,8 @@
-using System;
 using Microsoft.Xna.Framework;
 
-namespace CSE3902Project.Game.Entity.State;
+namespace CSE3902Project.Game.Entity.State.Wallmaster_States;
 
-public class WallmasterRecoverState : IState
+public class WallmasterRecoverState : StateBase
 {
     private readonly WallmasterEnemy _wallmasterEnemy;
     
@@ -12,18 +11,10 @@ public class WallmasterRecoverState : IState
         _wallmasterEnemy = enemy;
     }
 
-    public string AnimationName => "WallmasterRecoverState";
+    public override string AnimationName => "WallmasterRecoverState";
 
-    public void Enter()
-    {
-    }
-
-    public void Update(GameTime gameTime)
+    public override void Update(GameTime gameTime)
     {
         
-    }
-
-    public void Exit()
-    {
     }
 }

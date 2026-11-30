@@ -13,6 +13,6 @@ public class PlayerJumpCommand : ICommand
     
     public void Execute()
     {
-        _player.MoveVertical();
+        _player.Movement.MoveVertical();
     }
 }

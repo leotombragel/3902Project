@@ -13,6 +13,6 @@ public class PlayerMoveRightCommand : ICommand
 
     public void Execute()
     {
-        _player.MoveHorizontal(true);
+        _player.Movement.MoveHorizontal(true);
     }
 }

@@ -1,9 +1,8 @@
-using System;
 using Microsoft.Xna.Framework;
 
-namespace CSE3902Project.Game.Entity.State;
+namespace CSE3902Project.Game.Entity.State.Wizzrobe_States;
 
-public class WizzrobeDeadState : IState
+public class WizzrobeDeadState : StateBase
 {
     private readonly WizzrobeEnemy _wizzrobeEnemy;
     
@@ -12,18 +11,10 @@ public class WizzrobeDeadState : IState
         _wizzrobeEnemy = enemy;
     }
 
-    public string AnimationName => "WizzrobeDead";
+    public override string AnimationName => "WizzrobeDead";
 
-    public void Enter()
-    {
-    }
-
-    public void Update(GameTime gameTime)
+    public override void Update(GameTime gameTime)
     {
         
-    }
-
-    public void Exit()
-    {
     }
 }

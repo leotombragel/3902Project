@@ -17,7 +17,7 @@ public class PlayerTriforceState : IState
     {
         _player.AcceptsStateChanges = false;
         _player.ShouldManagePosition = false;
-        _player.Velocity = Vector2.Zero;
+        _player.Movement.Velocity = Vector2.Zero;
         foreach (var hurtbox in _player.Hurtboxes)
         {
             hurtbox.IsEnabled = false;
@@ -26,7 +26,7 @@ public class PlayerTriforceState : IState
 
     public void Update(GameTime gameTime)
     {
-        _player.Velocity = Vector2.Zero;
+        _player.Movement.Velocity = Vector2.Zero;
         if (_player.Animation.LoopCount >= 1)
         {
             _player.FinishedLevel = true;

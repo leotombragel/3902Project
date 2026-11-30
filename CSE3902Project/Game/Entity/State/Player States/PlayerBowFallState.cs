@@ -14,9 +14,9 @@ public class PlayerBowFallState : PlayerBowMovementState
 
     public override void Update(GameTime gameTime)
     {
-        if (!Player.IsOnGround) return;
+        if (!Player.Movement.IsOnGround) return;
 
-        if (Math.Abs(Player.Velocity.X) > 0)
+        if (Math.Abs(Player.Movement.Velocity.X) > 0)
             Player.ChangeState(new PlayerBowWalkState(Player));
         else
             Player.ChangeState(new PlayerBowIdleState(Player));

@@ -1,9 +1,8 @@
-using System;
 using Microsoft.Xna.Framework;
 
-namespace CSE3902Project.Game.Entity.State;
+namespace CSE3902Project.Game.Entity.State.Wallmaster_States;
 
-public class WallmasterMovingDownState : IState
+public class WallmasterMovingDownState : StateBase
 {
     private readonly WallmasterEnemy _wallmasterEnemy;
     
@@ -12,18 +11,10 @@ public class WallmasterMovingDownState : IState
         _wallmasterEnemy = enemy;
     }
 
-    public string AnimationName => "WallmasterMovingDownState";
+    public override string AnimationName => "WallmasterMovingDownState";
 
-    public void Enter()
-    {
-    }
-
-    public void Update(GameTime gameTime)
+    public override void Update(GameTime gameTime)
     {
         
-    }
-
-    public void Exit()
-    {
     }
 }

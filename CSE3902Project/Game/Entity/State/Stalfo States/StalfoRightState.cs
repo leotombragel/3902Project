@@ -1,9 +1,8 @@
-using System;
 using Microsoft.Xna.Framework;
 
-namespace CSE3902Project.Game.Entity.State;
+namespace CSE3902Project.Game.Entity.State.Stalfo_States;
 
-public class StalfoRightState : IState
+public class StalfoRightState : StateBase
 {
     private readonly StalfoEnemy _stalfoEnemy;
     
@@ -12,18 +11,9 @@ public class StalfoRightState : IState
         _stalfoEnemy = enemy;
     }
 
-    public string AnimationName => "StalfoRight";
+    public override string AnimationName => "StalfoRight";
 
-    public void Enter()
-    {
-    }
-
-    public void Update(GameTime gameTime)
-    {
-        
-    }
-
-    public void Exit()
+    public override void Update(GameTime gameTime)
     {
     }
 }

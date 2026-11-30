@@ -29,7 +29,7 @@ public class PlayerStageCollision
 
     private void MoveSideways(Player player)
     {
-        player.Position += new Vector2(player.Velocity.X, 0);
+        player.Position += new Vector2(player.Movement.Velocity.X, 0);
 
         foreach (ITile tile in _tiles)
         {
@@ -45,10 +45,10 @@ public class PlayerStageCollision
 
     private void MoveUpAndDown(Player player)
     {
-        player.Position += new Vector2(0, player.Velocity.Y);
+        player.Position += new Vector2(0, player.Movement.Velocity.Y);
 
         //if the head is under two blocks, hit the one more over the head first
-        if (player.Velocity.Y < 0)
+        if (player.Movement.Velocity.Y < 0)
         {
             ITile headTile = FindTileOverHead(player);
             if (headTile != null)
@@ -105,16 +105,16 @@ public class PlayerStageCollision
             }
         }
 
-        if (standingOnTile && player.Velocity.Y >= 0)
+        if (standingOnTile && player.Movement.Velocity.Y >= 0)
         {
-            player.IsOnGround = true;
-            player.Velocity = new Vector2(player.Velocity.X, 0);
+            player.Movement.IsOnGround = true;
+            player.Movement.Velocity = new Vector2(player.Movement.Velocity.X, 0);
         }
         else
         {
-            player.IsOnGround = false;
+            player.Movement.IsOnGround = false;
         }
 
-        player.IsJumping = !player.IsOnGround;
+        player.Movement.IsJumping = !player.Movement.IsOnGround;
     }
 }

@@ -14,16 +14,8 @@ namespace CSE3902Project.Game.Entity;
 
 public class Player : IStatefulEntity, IAnimatable, ICombatActor, IUsesItems
 {
-    // Motion
-    private const float MaxSpeed = 3.0f;
-    private const float MoveSpeed = 0.15f; // This should be greater than deceleration.
-    private const float Deceleration = 0.1f;
-
-    // Vertical motion
-    private const float VerticalMoveSpeed = 5.25f;
-    private const float Gravity = 0.1f;
-    private const float MaxFallSpeed = 8.0f;
-
+    public PlayerMovement Movement { get; private set; }
+    
     // Stage collision (walking on tiles)
     // the box is smaller than the 64x64 sprite and moves over when the player turns around
     private const int HitboxWidth = 24;
@@ -41,17 +33,14 @@ public class Player : IStatefulEntity, IAnimatable, ICombatActor, IUsesItems
     public readonly IHurtbox _bodyHurtbox;
     private int _iFramesBuffer = 0; //invincibilty frames
     private readonly List<IItem> _items = new();
-    private bool _previouslyFacingRight = true;
-    private float _previousSpeed;
-    private PlayerStageCollision _stageCollision;
 
     public Player(int groundHeight)
     {
+        Movement = new PlayerMovement(this);
         StartingPosY =
             groundHeight - 32 -
             32; // Assuming the player sprite is 32 pixels tall and we want it to be above the ground tile
         Position = new Vector2(StartingPosX, StartingPosY);
-        Velocity = Vector2.Zero;
         _animationController = new AnimationController(this, new PlayerAnimationFactory());
         CurrentState = new PlayerIdleState(this);
         _bodyHurtbox = new BodyHurtbox(this, new Point(8, 31), new Point(32, 32));
@@ -68,10 +57,6 @@ public class Player : IStatefulEntity, IAnimatable, ICombatActor, IUsesItems
 
     public bool AcceptsStateChanges { get; set; } = true;
 
-    public bool IsWalking { get; set; }
-    public bool IsJumping { get; set; }
-    public bool IsOnGround { get; set; }
-    public Vector2 Velocity { get; set; }
     public int StartingPosY { get; } = 100;
 
     /// the box used for walking on tiles (smaller than the whole sprite)
@@ -93,8 +78,6 @@ public class Player : IStatefulEntity, IAnimatable, ICombatActor, IUsesItems
 
     public virtual void Update(GameTime gameTime)
     {
-        var wasOnGround = IsOnGround;
-
         _animationController.Update(gameTime);
         Animation?.Update(gameTime);
         CurrentState.Update(gameTime);
@@ -109,16 +92,7 @@ public class Player : IStatefulEntity, IAnimatable, ICombatActor, IUsesItems
             }
         }
 
-        if (ShouldManagePosition)
-        {
-            // Decelerate the player when not walking
-            Decelerate();
-            ApplyGravity();
-        }
-
-        UpdatePosition();
-
-        if (!wasOnGround && IsOnGround) IsFacingLeft = !_previouslyFacingRight;
+        Movement.Update(gameTime);
     }
 
     public void Draw(SpriteBatch spriteBatch)
@@ -126,7 +100,7 @@ public class Player : IStatefulEntity, IAnimatable, ICombatActor, IUsesItems
         _animationController.Draw(spriteBatch, Position, IsFacingLeft);
     }
 
-    public bool IsFacingLeft { get; private set; }
+    public bool IsFacingLeft { get; set; }
 
     public IEnumerable<IHurtbox> Hurtboxes
     {
@@ -170,7 +144,7 @@ public class Player : IStatefulEntity, IAnimatable, ICombatActor, IUsesItems
 
     public void FlipDirection()
     {
-        Velocity = new Vector2(-Velocity.X, Velocity.Y);
+        Movement.Velocity = new Vector2(-Movement.Velocity.X, Movement.Velocity.Y);
         IsFacingLeft = !IsFacingLeft;
     }
 
@@ -233,90 +207,6 @@ public class Player : IStatefulEntity, IAnimatable, ICombatActor, IUsesItems
         SwitchToInactiveState();
     }
 
-    public void SetStageCollision(PlayerStageCollision stageCollision)
-    {
-        _stageCollision = stageCollision;
-    }
-
-    public void MoveHorizontal(bool isToTheRight)
-    {
-        var directionChanged = isToTheRight != _previouslyFacingRight;
-
-        // Update speed
-        if (Math.Abs(Velocity.X) < MaxSpeed)
-        {
-            if (isToTheRight != _previouslyFacingRight) Velocity = Velocity with { X = 0.0f };
-
-            if (isToTheRight)
-                Velocity = Velocity with { X = Velocity.X + MoveSpeed };
-            else
-                Velocity = Velocity with { X = Velocity.X - MoveSpeed };
-        }
-
-        if (IsOnGround && directionChanged) IsFacingLeft = !isToTheRight;
-
-        _previouslyFacingRight = isToTheRight;
-        _previousSpeed = Velocity.X;
-    }
-
-    private void Decelerate()
-    {
-        if (Velocity.X > 0.0f)
-        {
-            var newSpeed = (float)Math.Max(0.0, Velocity.X - Deceleration);
-            Velocity = Velocity with { X = newSpeed };
-        }
-        else if (Velocity.X < 0.0f)
-        {
-            var newSpeed = (float)Math.Min(1.0, Velocity.X + Deceleration);
-            Velocity = Velocity with { X = newSpeed };
-        }
-    }
-
-    public void MoveVertical()
-    {
-        //can only jump when standing on something
-        if (!IsOnGround) return;
-
-        Sound.PlayJumpSFX();
-        IsOnGround = false;
-        IsJumping = true;
-        if (!IsUsingBow)
-            ChangeState(new PlayerJumpingState(this));
-        else
-            ChangeState(new PlayerBowJumpState(this));
-
-        // _verticalSpeed = -VerticalMoveSpeed; // Negative makes the player move up (towards the top of the screen where y = 0)
-        Velocity = Velocity with { Y = -VerticalMoveSpeed };
-    }
-
-    public void TeleportTo(Vector2 position)
-    {
-        Position = position;
-        Velocity = Vector2.Zero;
-        IsOnGround = false;
-        IsJumping = false;
-        SwitchToInactiveState();
-    }
-
-    private void ApplyGravity()
-    {
-        //no gravity while standing on something
-        if (IsOnGround)
-        {
-            if (CurrentState is PlayerFallingState or PlayerBowFallState) SwitchToInactiveState();
-            return;
-        }
-
-        //the dead state does its own gravity
-        if (CurrentState is PlayerDeadState) return;
-
-        var newSpeed = Velocity.Y + Gravity;
-        if (newSpeed > MaxFallSpeed) newSpeed = MaxFallSpeed;
-
-        Velocity = Velocity with { Y = newSpeed };
-    }
-
     public void ReleaseBow()
     {
         Sound.PlayBowShotSFX();
@@ -331,7 +221,7 @@ public class Player : IStatefulEntity, IAnimatable, ICombatActor, IUsesItems
     public void SwitchToInactiveState()
     {
         if (IsUsingBow)
-            switch (Velocity.Y)
+            switch (Movement.Velocity.Y)
             {
                 case > 0:
                     ChangeState(new PlayerBowFallState(this));
@@ -344,7 +234,7 @@ public class Player : IStatefulEntity, IAnimatable, ICombatActor, IUsesItems
                     return;
             }
 
-        switch (Velocity.Y)
+        switch (Movement.Velocity.Y)
         {
             case > 0:
                 ChangeState(new PlayerFallingState(this));
@@ -356,21 +246,5 @@ public class Player : IStatefulEntity, IAnimatable, ICombatActor, IUsesItems
                 ChangeState(new PlayerIdleState(this));
                 break;
         }
-    }
-
-    /// <summary>
-    ///     Uses the velocity to update the player's position.
-    /// </summary>
-    private void UpdatePosition()
-    {
-        //dead players fall through the stage, so skip the collision
-        if (_stageCollision == null || !ShouldManagePosition || CurrentState is PlayerDeadState)
-        {
-            IsOnGround = false;
-            Position += Velocity;
-            return;
-        }
-
-        _stageCollision.MovePlayer(this);
     }
 }
