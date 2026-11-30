@@ -102,7 +102,7 @@ public class GameplayState : IGameState
         _damageSources.AddRange(_projectiles);
         _damageSources.AddRange(_attacks);
 
-        _collisionSystem.Update(_actors, _damageSources, _stage.SolidRectangles);
+        CollisionSystem.Update(_actors, _damageSources, _stage.SolidRectangles);
         _collisionSystem.Update(_player, _enemies, _stage.SolidRectangles);
         
         
