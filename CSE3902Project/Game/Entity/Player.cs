@@ -28,6 +28,10 @@ public class Player : IStatefulEntity, IAnimatable, ICombatActor, IUsesItems
     public int Health { get; set; } = 3;
     public int Rupees { get; set; } = 0;
     public bool FinishedLevel { get; set; }
+    
+    // Sprite adjustment
+    private static readonly Vector2 DeadSpriteCenter = new(10.0f, 22.5f);
+    private static readonly int StabFrameWidth = 21;
 
     // Collision
     public readonly IHurtbox _bodyHurtbox;
@@ -97,7 +101,28 @@ public class Player : IStatefulEntity, IAnimatable, ICombatActor, IUsesItems
 
     public void Draw(SpriteBatch spriteBatch)
     {
-        _animationController.Draw(spriteBatch, Position, IsFacingLeft);
+        var drawPosition = Position;
+        
+        if (Animation?.Sprite is not null)
+        {
+            var sprite = Animation.Sprite;
+            var sourceRect = sprite.SourceRectangle;
+            
+            switch (CurrentState)
+            {
+                case PlayerDeadState when sprite.Origin != Vector2.Zero:
+                    // Fix player jolting up and to the left when entering the dead state
+                    drawPosition += DeadSpriteCenter * sprite.Scale;
+                    break;
+                case PlayerStabState when IsFacingLeft && sourceRect != null &&
+                                          sourceRect.Value.Width > StabFrameWidth:
+                    // Fix player sprite offset when stabbing to the left
+                    drawPosition.X -= (sourceRect.Value.Width - StabFrameWidth) * sprite.Scale.X;
+                    break;
+            }
+        }
+        
+        _animationController.Draw(spriteBatch, drawPosition, IsFacingLeft);
     }
 
     public bool IsFacingLeft { get; set; }
