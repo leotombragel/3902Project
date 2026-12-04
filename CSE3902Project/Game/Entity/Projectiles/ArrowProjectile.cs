@@ -12,12 +12,13 @@ public class ArrowProjectile : IProjectile
     private const int AnimationFrameWidth = 32;
     private const int AnimationFrameHeight = 32;
     private const float Speed = 5.0f;
-    private const float Gravity = 0.07f;
+    private float _gravity = 0.07f;
     private const int CollisionWidth = 24;
     private const int CollisionHeight = 8;
     private const int OffsetX = 0;
     private const int OffsetY = 40;
     private const float OriginX = 16.0f;
+    private const float RemovalY = 1000.0f;
 
     /// <summary>
     ///     This is the row of pixels the shaft of the arrow sits on in its 32x32 section of the player sprite sheet. Putting
@@ -26,6 +27,8 @@ public class ArrowProjectile : IProjectile
     private const float OriginY = 22.0f;
 
     private readonly HashSet<ICombatActor> _hitActors = new();
+
+    private bool _hasHitSomething;
 
     public ArrowProjectile(
         int startingX,
@@ -77,20 +80,39 @@ public class ArrowProjectile : IProjectile
         _hitActors.Add(victim);
     }
 
+    private void HandleHit()
+    {
+        IsCollisionEnabled = false;
+        _hasHitSomething = true;
+        Velocity = new Vector2(-Velocity.X * 0.2f, -Velocity.Y * 0.7f);
+        _gravity *= 2.5f;
+    }
+
     public void OnHit(ICombatActor victim)
     {
-        // Remove arrow for now
-        IsFinished = true;
-        IsCollisionEnabled = false;
+        HandleHit();
     }
     
     public void OnHitTile()
     {
-        IsFinished = true;
-        IsCollisionEnabled = false;
+        HandleHit();
     }
 
     public SpriteAnimation Animation { get; set; }
+
+    private void HandleRotation()
+    {
+        if (_hasHitSomething)
+        {
+            Animation.Sprite.Rotation += 0.1f;
+            Animation.Sprite.Origin = new Vector2(OriginX, OriginY);
+            return;
+        }
+        
+        // The arrow points towards its velocity vector, which makes its trajectory look more realistic.
+        Animation.Sprite.Rotation = MathF.Atan2(Velocity.Y, Velocity.X);
+        Animation.Sprite.Origin = new Vector2(OriginX, OriginY);
+    }
 
     public void Draw(SpriteBatch s)
     {
@@ -103,13 +125,16 @@ public class ArrowProjectile : IProjectile
 
         Velocity = new Vector2(
             Velocity.X,
-            Velocity.Y + Gravity);
+            Velocity.Y + _gravity);
         Position += Velocity;
 
         if (Animation is null) return;
         
-        // The arrow points towards its velocity vector, which makes its trajectory look more realistic.
-        Animation.Sprite.Rotation = MathF.Atan2(Velocity.Y, Velocity.X);
-        Animation.Sprite.Origin = new Vector2(OriginX, OriginY);
+        HandleRotation();
+        
+        if (Position.Y > RemovalY)
+        {
+            IsFinished = true;
+        }
     }
 }
