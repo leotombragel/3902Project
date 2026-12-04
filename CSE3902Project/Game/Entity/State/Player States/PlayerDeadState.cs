@@ -45,13 +45,12 @@ public class PlayerDeadState : IState
         _timer = 0;
 
         var sprite = _player.Animation.Sprite;
-
-        // Height equals width for player dead sprite
-        var width = sprite.SourceRectangle?.Width ?? 16f;
-
+        var originX = (sprite.SourceRectangle?.Width ?? 14f) * 0.5f;
+        var originY = (sprite.SourceRectangle?.Height ?? 15f) * 0.5f;
+        
+        sprite.Origin = new Vector2(originX, originY);
         sprite.Rotation += 0.1f;
-        sprite.Origin = new Vector2(width * 0.5f, width * 0.5f);
-
+        
         // Fake gravity
         _player.Movement.Velocity = _player.Movement.Velocity with
         {

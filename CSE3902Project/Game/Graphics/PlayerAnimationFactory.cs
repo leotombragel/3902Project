@@ -57,12 +57,12 @@ public class PlayerAnimationFactory : IAnimationFactory
             false
         ),
         ["PlayerDead"] = () => new SpriteAnimation(SpriteFactory.Instance.CreateLinkSprite(),
-            32,
-            32,
+            14,
+            15,
             1,
             0.08f,
-            32 * 6,
-            32 * 2
+            32 * 6 + 3,
+            32 * 2 + 15
         ),
         ["PlayerBow"] = () => new SpriteAnimation(SpriteFactory.Instance.CreateLinkSprite(),
             24,

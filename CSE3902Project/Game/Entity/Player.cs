@@ -28,6 +28,7 @@ public class Player : IStatefulEntity, IAnimatable, ICombatActor, IUsesItems
     public int Health { get; set; } = 3;
     public int Rupees { get; set; } = 0;
     public bool FinishedLevel { get; set; }
+    private static readonly Vector2 DeadSpriteCenter = new(10.0f, 22.5f);
 
     // Collision
     public readonly IHurtbox _bodyHurtbox;
@@ -97,7 +98,13 @@ public class Player : IStatefulEntity, IAnimatable, ICombatActor, IUsesItems
 
     public void Draw(SpriteBatch spriteBatch)
     {
-        _animationController.Draw(spriteBatch, Position, IsFacingLeft);
+        var drawPosition = Position;
+        if (CurrentState is PlayerDeadState && Animation?.Sprite is { } sprite && sprite.Origin != Vector2.Zero)
+        {
+            drawPosition += DeadSpriteCenter * sprite.Scale;
+        }
+        
+        _animationController.Draw(spriteBatch, drawPosition, IsFacingLeft);
     }
 
     public bool IsFacingLeft { get; set; }
