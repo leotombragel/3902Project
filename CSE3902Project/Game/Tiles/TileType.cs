@@ -7,5 +7,6 @@ public enum TileType
     Brick,
     QuestionBlock,
     Pipe,
-    Step
+    Step,
+    Checkpoint,
 }

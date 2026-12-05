@@ -1,4 +1,5 @@
 using CSE3902Project.Game.Audio;
+using CSE3902Project.Game.Collision;
 using CSE3902Project.Game.Graphics;
 using Microsoft.Xna.Framework;
 
@@ -33,8 +34,13 @@ public class BrickTile : Tile
     }
 
     //breaks when hit from below, anything inside pops out
-    public override void HitFromBelow()
+    public override void Hit(CollisionSide side)
     {
+        if (side != CollisionSide.Top || _isBroken)
+        {
+            return;
+        }
+        
         SoundEffectFactory Sound = SoundEffectFactory.Instance;
         Sound.PlayBlockBreakingSFX();
         _contents.PopOut(Position);

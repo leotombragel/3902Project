@@ -1,4 +1,5 @@
 using System;
+using CSE3902Project.Game.Collision;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
@@ -48,8 +49,9 @@ public sealed class PipeEntranceTile : ITile
     }
 
     public bool IsBroken => false;
+    public bool IsCollisionEnabled => true;
 
-    public void HitFromBelow()
+    public void Hit(CollisionSide side)
     {
     }
 

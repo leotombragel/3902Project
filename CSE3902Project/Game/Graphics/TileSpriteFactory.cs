@@ -19,11 +19,13 @@ public class TileSpriteFactory
 
     private Texture2D _tileSheet;
     private Texture2D _marioTileSheet;
+    private Texture2D _oldManSheet;
 
     public void LoadAllAssets(ContentManager content)
     {
         _tileSheet = content.Load<Texture2D>("images/tiles");
         _marioTileSheet = content.Load<Texture2D>("images/MarioTiles");
+        _oldManSheet = content.Load<Texture2D>("images/old_man");
     }
 
     public ISprite CreateGroundSprite() => CreateStaticSprite(0, 0);
@@ -78,6 +80,16 @@ public class TileSpriteFactory
             QuestionFrameDuration, Border, CellStride + Border, 2 * Border);
     }
 
+    public ISprite CreateCheckpointRedSprite()
+    {
+        return CreateOldManSheetSprite(0, 0);
+    }
+    
+    public ISprite CreateCheckpointGreenSprite()
+    {
+        return CreateOldManSheetSprite(16, 0);
+    }
+
     private Sprite CreateStaticSprite(int column, int row)
     {
         var sprite = CreateSheetSprite();
@@ -94,6 +106,15 @@ public class TileSpriteFactory
     private Sprite CreateMarioTileSprite(int x, int y)
     {
         return new Sprite(_marioTileSheet)
+        {
+            Scale = new Vector2(DrawScale),
+            SourceRectangle = new Rectangle(x, y, CellSize, CellSize)
+        };
+    }
+    
+    private Sprite CreateOldManSheetSprite(int x, int y)
+    {
+        return new Sprite(_oldManSheet)
         {
             Scale = new Vector2(DrawScale),
             SourceRectangle = new Rectangle(x, y, CellSize, CellSize)

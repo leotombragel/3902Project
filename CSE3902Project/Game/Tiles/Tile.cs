@@ -1,3 +1,4 @@
+using CSE3902Project.Game.Collision;
 using CSE3902Project.Game.Graphics;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -28,8 +29,10 @@ public abstract class Tile : ITile
         get { return false; }
     }
 
+    public virtual bool IsCollisionEnabled { get; protected set; } = true;
+
     //most tiles don't do anything when they get hit
-    public virtual void HitFromBelow()
+    public virtual void Hit(CollisionSide side)
     {
     }
 

@@ -46,7 +46,8 @@ public static class StageCellMap
             ["hri"] = StageCellType.HeartItem,
             ["spawn"] = StageCellType.PlayerSpawn,
             ["dz"] = StageCellType.DeathZone,
-            ["toi"] = StageCellType.TorchItem
+            ["toi"] = StageCellType.TorchItem,
+            ["chk"] = StageCellType.Checkpoint
         };
 
     public static bool TryGetCellType(string token, out StageCellType cellType)

@@ -41,5 +41,6 @@ public enum StageCellType
     HeartItem,
     PlayerSpawn,
     DeathZone,
-    TorchItem
+    TorchItem,
+    Checkpoint,
 }

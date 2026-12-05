@@ -59,6 +59,7 @@ public static class TileFactory
                 ? throw new ArgumentNullException(nameof(pipeSignature),
                     "A pipe entrance requires its parsed signature.")
                 : new PipeEntranceTile(position, pipeSignature),
+            StageCellType.Checkpoint => new CheckpointTile(position),
             _ => throw new ArgumentOutOfRangeException(nameof(cellType), cellType, "Unknown stage cell type.")
         };
     }
