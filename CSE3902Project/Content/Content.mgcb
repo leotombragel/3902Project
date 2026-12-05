@@ -309,3 +309,9 @@
 /processorParam:Version=3.8.5.1
 /build:sound effects/triforce.mp3
 
+#begin sound effects/bowHit.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/processorParam:Version=3.8.5.1
+/build:sound effects/bowHit.ogg

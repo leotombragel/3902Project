@@ -25,6 +25,7 @@ public class SoundEffectFactory
     private SoundEffect _pipeTravel;
     private SoundEffect _playerDeath;
     private SoundEffect _playerHit;
+    private SoundEffect _bowHit;
 
     private SoundEffect _swordAttack;
     private SoundEffect _triforce;
@@ -45,6 +46,7 @@ public class SoundEffectFactory
         _playerHit = content.Load<SoundEffect>("sound effects/playerHit");
         _swordAttack = content.Load<SoundEffect>("sound effects/swordAttack");
         _triforce = content.Load<SoundEffect>("sound effects/triforce");
+        _bowHit = content.Load<SoundEffect>("sound effects/bowHit");
     }
 
 
@@ -111,5 +113,10 @@ public class SoundEffectFactory
     public void PlayTriforceSFX()
     {
         _triforce.Play(0.1f, 0.0f, 0.0f);
+    }
+
+    public void PlayBowHitSfx()
+    {
+        _bowHit.Play(0.5f, 0.0f, 0.0f);
     }
 }
