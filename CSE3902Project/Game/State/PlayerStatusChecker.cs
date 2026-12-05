@@ -22,12 +22,12 @@ public class PlayerStatusChecker
         {
             {
                 () => player.IsDead, new GameOverCommand(
-                    new GameOverState(gameplayState, device, stateManager, Color.Crimson, "Game Over"),
+                    new GameOverState(gameplayState, device, stateManager, Color.Crimson, "Game Over", true),
                     stateManager)
             },
             {
                 () => player.FinishedLevel,
-                new GameOverCommand(new GameOverState(gameplayState, device, stateManager, Color.Chartreuse, "Victory"),
+                new GameOverCommand(new GameOverState(gameplayState, device, stateManager, Color.Chartreuse, "Victory", false),
                     stateManager)
             }
         };

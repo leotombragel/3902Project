@@ -17,23 +17,25 @@ public class GameOverState : IGameState
     
     private readonly Color _bgColor;
     private readonly string _titleText;
+    private readonly bool _restoreCheckpoint;
     
     private StackPanel _menu;
     private RectangleRuntime _overlay;
 
-    public GameOverState(GameplayState gameplayState, GraphicsDevice graphicsDevice, StateManager stateManager, Color bgColor, string titleText)
+    public GameOverState(GameplayState gameplayState, GraphicsDevice graphicsDevice, StateManager stateManager, Color bgColor, string titleText, bool restoreCheckpoint)
     {
         _gameplayState = gameplayState;
         _graphicsDevice = graphicsDevice;
         _stateManager = stateManager;
         _bgColor = bgColor;
         _titleText = titleText;
+        _restoreCheckpoint = restoreCheckpoint;
         SetupUi();
     }
 
     private void HandlePlayAgain()
     {
-        _gameplayState.ResetGame();
+        _gameplayState.ResetGame(_restoreCheckpoint);
         _stateManager.Pop();
     }
 

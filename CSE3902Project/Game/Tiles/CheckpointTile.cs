@@ -6,20 +6,21 @@ namespace CSE3902Project.Game.Tiles;
 
 public class CheckpointTile : Tile
 {
-    private bool _isActivated;
-    
+    public bool IsActivated;
+
     public CheckpointTile(Vector2 position)
         : base(TileType.Checkpoint, TileSpriteFactory.Instance.CreateCheckpointRedSprite(), position)
     {
-        _isActivated = false;
+        IsActivated = false;
     }
-    
+
     public override void Hit(CollisionSide side)
     {
-        if (_isActivated) return;
+        if (IsActivated) return;
 
         IsCollisionEnabled = false;
-        
+        IsActivated = true;
+
         ChangeSprite(TileSpriteFactory.Instance.CreateCheckpointGreenSprite());
     }
 }

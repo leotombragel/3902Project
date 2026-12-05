@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using CSE3902Project.Game.Audio;
 using CSE3902Project.Game.Cameras;
 using CSE3902Project.Game.Collision;
@@ -11,9 +14,6 @@ using CSE3902Project.Game.Tiles;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 
 namespace CSE3902Project.Game.State;
 
@@ -22,20 +22,20 @@ public class GameplayState : IGameState
     // Stage element collections
     private readonly List<ICombatActor> _actors = new();
     private readonly List<IAttack> _attacks = new();
+    private readonly MusicFactory _backgroundMusic = MusicFactory.Instance;
     private readonly CollisionSystem _collisionSystem;
     private readonly List<IDamageSource> _damageSources = new();
     private readonly List<IEnemy> _enemies = new();
     private readonly Game1 _game;
     private readonly GraphicsDevice _graphicsDevice;
 
-    private SoundEffectFactory Sound = SoundEffectFactory.Instance;
-
     // Other
     private readonly PauseState _pauseState;
     private readonly List<IProjectile> _projectiles = new();
     private readonly StateManager _stateManager;
+
+    private readonly SoundEffectFactory Sound = SoundEffectFactory.Instance;
     private Background _background;
-    private readonly MusicFactory _backgroundMusic = MusicFactory.Instance;
 
     // Other systems in the stage
     private Camera _camera;
@@ -43,12 +43,12 @@ public class GameplayState : IGameState
 
     private List<IController> _controllers;
     private Hud.Hud _hud;
-    private List<IItem> _items = new();
-    private PlayerStatusChecker _playerStatusChecker;
     private bool _isInBlackBackground;
+    private List<IItem> _items = new();
 
     // Standalone stage elements
     private Player _player;
+    private PlayerStatusChecker _playerStatusChecker;
     private bool _showHitboxes;
     private Stage _stage;
 
@@ -60,7 +60,7 @@ public class GameplayState : IGameState
 
         _collisionSystem = new CollisionSystem(graphics);
         _pauseState = new PauseState(graphics, stateManager, game);
-        ResetGame();
+        ResetGame(false);
     }
 
     public void Enter()
@@ -104,8 +104,7 @@ public class GameplayState : IGameState
 
         CollisionSystem.Update(_actors, _damageSources, _stage.SolidRectangles);
         _collisionSystem.Update(_player, _enemies, _stage.SolidRectangles);
-        
-        
+
 
         _projectiles.RemoveAll(projectile => projectile.IsFinished);
         _attacks.RemoveAll(attack => attack.IsFinished);
@@ -174,8 +173,10 @@ public class GameplayState : IGameState
             _player.Die();
     }
 
-    public void ResetGame()
+    public void ResetGame(bool restoreCheckpoint)
     {
+        var playerSpawnPosition = _stage?.GetPlayerSpawnPosition();
+
         _isInBlackBackground = false;
         _backgroundMusic.PlayOverworldMusic();
         var keyboardController = new KeyboardController();
@@ -186,8 +187,10 @@ public class GameplayState : IGameState
         _stage = new Stage(viewport.Height);
         _items = new List<IItem>();
 
-        _player = new Player(_stage.GroundY);
-        _player.Position = _stage.PlayerSpawnPosition;
+        _player = new Player();
+        _player.Position = restoreCheckpoint && playerSpawnPosition.HasValue
+            ? playerSpawnPosition.Value
+            : _stage.GetPlayerSpawnPosition();
         _player.Movement.SetStageCollision(new PlayerStageCollision(_stage.SolidTiles, _stage.Bounds));
 
         _camera = new Camera(viewport.Width, viewport.Height);
@@ -254,11 +257,11 @@ public class GameplayState : IGameState
         //keyboardController.RegisterReleaseCommand(Keys.D4, bowReleaseCommandNumber);
 
         keyboardController.RegisterPressCommand(Keys.Q, new ExitCommand(_game));
-        keyboardController.RegisterPressCommand(Keys.R, new ResetCommand(this));
+        keyboardController.RegisterPressCommand(Keys.R, new ResetCommand(this, false));
         keyboardController.RegisterPressCommand(Keys.Escape, new PauseCommand(_pauseState, _stateManager));
 
         _controllers = new List<IController> { keyboardController, mouseController };
-        
+
         _playerStatusChecker = new PlayerStatusChecker(_player, _stateManager, this, _graphicsDevice);
     }
 
