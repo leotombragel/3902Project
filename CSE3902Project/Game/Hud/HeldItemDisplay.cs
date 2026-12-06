@@ -10,9 +10,9 @@ namespace CSE3902Project.Game.Hud;
 public class HeldItemDisplay
 {
     private const int BoxSize = 52;
+    private readonly Rectangle _box;
 
     private readonly Player _player;
-    private readonly Rectangle _box;
     private IItem _icon;
 
     public HeldItemDisplay(Player player, Vector2 topLeft)
@@ -33,7 +33,7 @@ public class HeldItemDisplay
         //link picked up something new, so make a new picture for it
         if (_icon == null || _icon.Type != _player.CurrentItem.Type)
         {
-            Vector2 boxCenter = new Vector2(_box.Center.X, _box.Center.Y);
+            var boxCenter = new Vector2(_box.Center.X, _box.Center.Y);
             _icon = ItemFactory.Create(_player.CurrentItem.Type, boxCenter);
         }
 
@@ -42,16 +42,13 @@ public class HeldItemDisplay
 
     public void Draw(SpriteBatch spriteBatch)
     {
-        Texture2D pixel = HudSpriteFactory.Instance.Pixel;
+        var pixel = HudSpriteFactory.Instance.Pixel;
 
         //border then dark middle
         spriteBatch.Draw(pixel, _box, Color.White * 0.8f);
-        Rectangle inside = new Rectangle(_box.X + 2, _box.Y + 2, _box.Width - 4, _box.Height - 4);
+        var inside = new Rectangle(_box.X + 2, _box.Y + 2, _box.Width - 4, _box.Height - 4);
         spriteBatch.Draw(pixel, inside, Color.Black * 0.6f);
 
-        if (_icon != null)
-        {
-            _icon.Draw(spriteBatch);
-        }
+        if (_icon != null) _icon.Draw(spriteBatch);
     }
 }

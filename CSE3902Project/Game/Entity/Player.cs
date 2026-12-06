@@ -46,6 +46,7 @@ public class Player : IStatefulEntity, IAnimatable, ICombatActor, IUsesItems
     public int Health { get; set; } = 3;
     public int Rupees { get; set; }
     public bool FinishedLevel { get; set; }
+    public bool IsInvincible { get; set; }
 
     // Animation data
     public Sprite Sprite { get; set; }
@@ -132,6 +133,8 @@ public class Player : IStatefulEntity, IAnimatable, ICombatActor, IUsesItems
 
     public void TakeDamage(DamageInfo damageInfo)
     {
+        if (IsInvincible) return;
+
         Sound.PlayPlayerHitSFX();
         Health -= 1;
         if (CurrentItem is not null) CurrentItem = null;
@@ -202,9 +205,15 @@ public class Player : IStatefulEntity, IAnimatable, ICombatActor, IUsesItems
         }
     }
 
+    public void ClearCurrentItem()
+    {
+        CurrentItem = null;
+        CancelBow();
+    }
+
     public void Die()
     {
-        if (IsDead || CurrentState is PlayerDeadState) return;
+        if (IsInvincible || IsDead || CurrentState is PlayerDeadState) return;
 
         Health = 0;
         CurrentItem = null;
