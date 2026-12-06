@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using CSE3902Project.Game.Debug;
-using CSE3902Project.Game.Hud;
 using CSE3902Project.Game.Items;
 using CSE3902Project.Game.Tiles;
 using Microsoft.Xna.Framework;
@@ -23,7 +22,7 @@ public class DebugActions
 
     private readonly GameplayState _gameplayState;
     private readonly StateManager _stateManager;
-    
+
     private int _enemyIndex;
     private int _itemIndex;
 
@@ -44,10 +43,13 @@ public class DebugActions
         [
             // Status
             new DebugReadoutOption("Status",
-                "Player Position", () => $"( {(int)_gameplayState.CurrentPlayer.Position.X}, {(int)_gameplayState.CurrentPlayer.Position.Y})"),
+                "Player Position",
+                () =>
+                    $"( {(int)_gameplayState.CurrentPlayer.Position.X}, {(int)_gameplayState.CurrentPlayer.Position.Y})"),
             new DebugReadoutOption("Status", "Player Health", () => _gameplayState.CurrentPlayer.Health.ToString()),
             new DebugReadoutOption("Status", "Player Rupees", () => _gameplayState.CurrentPlayer.Rupees.ToString()),
-            new DebugReadoutOption("Status", "Player State", () => _gameplayState.CurrentPlayer.CurrentState.GetType().Name),
+            new DebugReadoutOption("Status", "Player State",
+                () => _gameplayState.CurrentPlayer.CurrentState.GetType().Name),
             new DebugReadoutOption("Status", "Enemies in Level", () => gs.EnemyCount.ToString()),
 
             // Toggles
@@ -75,7 +77,7 @@ public class DebugActions
                 () => _itemIndex = WrapIndex(_itemIndex - 1, EquippableItems.Length),
                 () => _itemIndex = WrapIndex(_itemIndex + 1, EquippableItems.Length)),
             new DebugActionOption("Items", "Give Selected Item", GiveSelectedItem),
-            new DebugActionOption("Items", "Clear Held Item", _gameplayState.CurrentPlayer.ClearCurrentItem),
+            new DebugActionOption("Items", "Clear Held Item", () => _gameplayState.CurrentPlayer.ClearCurrentItem()),
 
             // Enemies
             new DebugStepperOption("Enemies", "Enemy Type",
@@ -84,16 +86,16 @@ public class DebugActions
                 () => _enemyIndex = WrapIndex(_enemyIndex + 1, EnemyTypes.Length)),
             new DebugActionOption("Enemies", "Spawn Near Player", SpawnSelectedEnemy),
             new DebugActionOption("Enemies", "Clear All Enemies", gs.ClearEnemies),
-            
+
             // Teleport
-            new DebugActionOption("Warp", "Teleport to Spawn/Checkpoint", TeleportToSpawn, CloseMenuAfter: true),
-            new DebugActionOption("Warp", "Warp Pipe 1 (Underground)", () => WarpToPipe(0), CloseMenuAfter: true),
-            new DebugActionOption("Warp", "Warp Pipe 2 (Overworld)", () => WarpToPipe(1), CloseMenuAfter: true),
-            
+            new DebugActionOption("Warp", "Teleport to Spawn/Checkpoint", TeleportToSpawn, true),
+            new DebugActionOption("Warp", "Warp Pipe 1 (Underground)", () => WarpToPipe(0), true),
+            new DebugActionOption("Warp", "Warp Pipe 2 (Overworld)", () => WarpToPipe(1), true),
+
             // Game State
-            new DebugActionOption("Game State", "Reset Level", () => gs.ResetGame(false), CloseMenuAfter: true),
-            new DebugActionOption("Game State", "Trigger Victory", TriggerVictory, CloseMenuAfter: true),
-            new DebugActionOption("Game State", "Trigger Game Over", TriggerGameOver, CloseMenuAfter: true),
+            new DebugActionOption("Game State", "Reset Level", () => gs.ResetGame(false), true),
+            new DebugActionOption("Game State", "Trigger Victory", TriggerVictory, true),
+            new DebugActionOption("Game State", "Trigger Game Over", TriggerGameOver, true)
         ];
     }
 
@@ -105,19 +107,21 @@ public class DebugActions
     private void GiveSelectedItem()
     {
         _gameplayState.CurrentPlayer.InteractWithItem(
-            ItemFactory.Create(EquippableItems[_itemIndex], Vector2.Zero)); }
+            ItemFactory.Create(EquippableItems[_itemIndex], Vector2.Zero));
+    }
 
     private void SpawnSelectedEnemy()
     {
         const int distanceX = 100;
-        _gameplayState.SpawnEnemy(EnemyTypes[_enemyIndex], _gameplayState.CurrentPlayer.Position + new Vector2(distanceX, 0));
+        _gameplayState.SpawnEnemy(EnemyTypes[_enemyIndex],
+            _gameplayState.CurrentPlayer.Position + new Vector2(distanceX, 0));
     }
 
     private void TeleportToSpawn()
     {
         _gameplayState.CurrentPlayer.Position = _gameplayState.CurrentStage.GetPlayerSpawnPosition();
     }
-    
+
     private void WarpToPipe(int pipeIndex)
     {
         var stage = _gameplayState.CurrentStage;
@@ -135,7 +139,7 @@ public class DebugActions
         player.AcceptsStateChanges = true;
         player.InteractWithItem(new TriforceItem(player.Position));
     }
-    
+
     private void TriggerGameOver()
     {
         var player = _gameplayState.CurrentPlayer;
