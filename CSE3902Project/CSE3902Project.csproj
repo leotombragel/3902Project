@@ -23,7 +23,7 @@
         </EmbeddedResource>
     </ItemGroup>
     <ItemGroup>
-        <None Update="Content\levelFiles\1-1LevelExcel.csv">
+        <None Update="Content\levelFiles\*.csv">
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         </None>
     </ItemGroup>
