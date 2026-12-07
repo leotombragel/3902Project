@@ -1,3 +1,4 @@
+using CSE3902Project.Game.Collision;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
@@ -15,8 +16,9 @@ public interface ITile
     /// true once a brick got hit and broke, the stage removes it
     bool IsBroken { get; }
 
-    /// called when the player hits the tile from below
-    void HitFromBelow();
+    /// called when the player hits the tile
+    void Hit(CollisionSide side);
+    bool IsCollisionEnabled { get; }
 
     void Update(GameTime gameTime);
     void Draw(SpriteBatch spriteBatch);

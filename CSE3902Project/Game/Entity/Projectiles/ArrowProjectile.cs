@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CSE3902Project.Game.Audio;
 using CSE3902Project.Game.Damage;
 using CSE3902Project.Game.Graphics;
 using Microsoft.Xna.Framework;
@@ -86,6 +87,7 @@ public class ArrowProjectile : IProjectile
         _hasHitSomething = true;
         Velocity = new Vector2(-Velocity.X * 0.2f, -Velocity.Y * 0.7f);
         _gravity *= 2.5f;
+        SoundEffectFactory.Instance.PlayBowHitSfx();
     }
 
     public void OnHit(ICombatActor victim)

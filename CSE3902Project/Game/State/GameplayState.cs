@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using CSE3902Project.Game.Audio;
 using CSE3902Project.Game.Cameras;
 using CSE3902Project.Game.Collision;
@@ -11,31 +14,29 @@ using CSE3902Project.Game.Tiles;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 
 namespace CSE3902Project.Game.State;
 
 public class GameplayState : IGameState
 {
+    private readonly SoundEffectFactory Sound = SoundEffectFactory.Instance;
+
     // Stage element collections
     private readonly List<ICombatActor> _actors = new();
     private readonly List<IAttack> _attacks = new();
+    private readonly MusicFactory _backgroundMusic = MusicFactory.Instance;
     private readonly CollisionSystem _collisionSystem;
     private readonly List<IDamageSource> _damageSources = new();
+    private readonly DebugMenuState _debugMenuState;
     private readonly List<IEnemy> _enemies = new();
     private readonly Game1 _game;
     private readonly GraphicsDevice _graphicsDevice;
-
-    private SoundEffectFactory Sound = SoundEffectFactory.Instance;
 
     // Other
     private readonly PauseState _pauseState;
     private readonly List<IProjectile> _projectiles = new();
     private readonly StateManager _stateManager;
     private Background _background;
-    private readonly MusicFactory _backgroundMusic = MusicFactory.Instance;
 
     // Other systems in the stage
     private Camera _camera;
@@ -43,14 +44,11 @@ public class GameplayState : IGameState
 
     private List<IController> _controllers;
     private Hud.Hud _hud;
-    private List<IItem> _items = new();
-    private PlayerStatusChecker _playerStatusChecker;
     private bool _isInBlackBackground;
+    private List<IItem> _items = new();
 
     // Standalone stage elements
-    private Player _player;
-    private bool _showHitboxes;
-    private Stage _stage;
+    private PlayerStatusChecker _playerStatusChecker;
 
     public GameplayState(GraphicsDevice graphics, StateManager stateManager, Game1 game)
     {
@@ -60,8 +58,18 @@ public class GameplayState : IGameState
 
         _collisionSystem = new CollisionSystem(graphics);
         _pauseState = new PauseState(graphics, stateManager, game);
-        ResetGame();
+        _debugMenuState = new DebugMenuState(new DebugActions(stateManager, this), stateManager, this, graphics);
+        ResetGame(false);
     }
+
+    // Debug methods/properties
+    internal Player CurrentPlayer { get; private set; }
+
+    internal bool ShowHitboxes { get; set; }
+
+    internal int EnemyCount => _enemies.Count;
+
+    internal Stage CurrentStage { get; private set; }
 
     public void Enter()
     {
@@ -74,25 +82,25 @@ public class GameplayState : IGameState
     public void Update(GameTime gameTime)
     {
         foreach (var controller in _controllers) controller.Update();
-        _player.Update(gameTime);
+        CurrentPlayer.Update(gameTime);
         foreach (var attack in _attacks) attack.Update(gameTime);
 
         _cameraFollowPlayer.Update();
         _hud.Update(gameTime);
-        _stage.Update(gameTime);
+        CurrentStage.Update(gameTime);
         CheckDeathZoneCollision();
 
         _playerStatusChecker.Update();
 
         //turn the items that popped out into real items
-        foreach (var spawn in _stage.PoppedItems)
+        foreach (var spawn in CurrentStage.PoppedItems)
         {
             var poppedItem = CreateItem(spawn);
             _items.Add(poppedItem);
             _actors.Add(poppedItem);
         }
 
-        _stage.PoppedItems.Clear();
+        CurrentStage.PoppedItems.Clear();
 
         foreach (var item in _items) item.Update(gameTime);
         foreach (var projectile in _projectiles) projectile.Update(gameTime);
@@ -102,10 +110,9 @@ public class GameplayState : IGameState
         _damageSources.AddRange(_projectiles);
         _damageSources.AddRange(_attacks);
 
-        CollisionSystem.Update(_actors, _damageSources, _stage.SolidRectangles);
-        _collisionSystem.Update(_player, _enemies, _stage.SolidRectangles);
-        
-        
+        CollisionSystem.Update(_actors, _damageSources, CurrentStage.SolidRectangles);
+        _collisionSystem.Update(CurrentPlayer, _enemies, CurrentStage.SolidRectangles);
+
 
         _projectiles.RemoveAll(projectile => projectile.IsFinished);
         _attacks.RemoveAll(attack => attack.IsFinished);
@@ -124,21 +131,21 @@ public class GameplayState : IGameState
 
         //everything in the stage gets moved by the camera
         spriteBatch.Begin(samplerState: SamplerState.PointClamp, transformMatrix: _camera.GetTransform());
-        _stage.Draw(spriteBatch);
-        _player.Draw(spriteBatch);
+        CurrentStage.Draw(spriteBatch);
+        CurrentPlayer.Draw(spriteBatch);
         foreach (var item in _items) item.Draw(spriteBatch);
         foreach (var projectile in _projectiles) projectile.Draw(spriteBatch);
         foreach (var enemy in _enemies) enemy.Draw(spriteBatch);
 
-        if (_showHitboxes)
+        if (ShowHitboxes)
         {
             _collisionSystem.Draw(spriteBatch, _actors, _damageSources);
             _collisionSystem.DrawStageHitboxes(
                 spriteBatch,
-                _stage.SolidTiles,
-                _player.StageHitbox,
-                _stage.PipeEntranceBounds,
-                _stage.PipeExitBounds);
+                CurrentStage.SolidTiles,
+                CurrentPlayer.StageHitbox,
+                CurrentStage.PipeEntranceBounds,
+                CurrentStage.PipeExitBounds);
         }
 
         spriteBatch.End();
@@ -152,30 +159,32 @@ public class GameplayState : IGameState
 
     private void TryEnterPipe(PipeDirection inputDirection)
     {
-        if (!_player.Movement.IsOnGround || _player.IsDead) return;
+        if (!CurrentPlayer.Movement.IsOnGround || CurrentPlayer.IsDead) return;
 
-        var playerHitbox = _player.StageHitbox;
-        var entrance = _stage.PipeEntrances
+        var playerHitbox = CurrentPlayer.StageHitbox;
+        var entrance = CurrentStage.PipeEntrances
             .FirstOrDefault(pipe =>
                 pipe.Signature.EntranceDirection == inputDirection &&
                 playerHitbox.Intersects(pipe.InteractionBounds));
         if (entrance is null) return;
 
         Sound.PlayPipeTravelSFX();
-        _player.Movement.TeleportTo(_stage.GetPipeExitPosition(entrance));
-        var pipeIndex = _stage.PipeEntrances.IndexOf(entrance);
+        CurrentPlayer.Movement.TeleportTo(CurrentStage.GetPipeExitPosition(entrance));
+        var pipeIndex = CurrentStage.PipeEntrances.IndexOf(entrance);
         if (pipeIndex == 0) _isInBlackBackground = true;
         else if (pipeIndex == 1) _isInBlackBackground = false;
     }
 
     private void CheckDeathZoneCollision()
     {
-        if (_stage.DeathZoneBounds.Any(bounds => bounds.Intersects(_player.StageHitbox)))
-            _player.Die();
+        if (CurrentStage.DeathZoneBounds.Any(bounds => bounds.Intersects(CurrentPlayer.StageHitbox)))
+            CurrentPlayer.Die();
     }
 
-    public void ResetGame()
+    public void ResetGame(bool restoreCheckpoint)
     {
+        var playerSpawnPosition = CurrentStage?.GetPlayerSpawnPosition();
+
         _isInBlackBackground = false;
         _backgroundMusic.PlayOverworldMusic();
         var keyboardController = new KeyboardController();
@@ -183,43 +192,46 @@ public class GameplayState : IGameState
 
         var viewport = _graphicsDevice.Viewport;
         _background = new Background(viewport.Width, viewport.Height);
-        _stage = new Stage(viewport.Height);
+        CurrentStage = new Stage(viewport.Height);
         _items = new List<IItem>();
 
-        _player = new Player(_stage.GroundY);
-        _player.Position = _stage.PlayerSpawnPosition;
-        _player.Movement.SetStageCollision(new PlayerStageCollision(_stage.SolidTiles, _stage.Bounds));
+        CurrentPlayer = new Player();
+        CurrentPlayer.Position = restoreCheckpoint && playerSpawnPosition.HasValue
+            ? playerSpawnPosition.Value
+            : CurrentStage.GetPlayerSpawnPosition();
+        CurrentPlayer.Movement.SetStageCollision(new PlayerStageCollision(CurrentStage.SolidTiles,
+            CurrentStage.Bounds));
 
         _camera = new Camera(viewport.Width, viewport.Height);
-        _hud = new Hud.Hud(_player, viewport.Width);
-        _cameraFollowPlayer = new CameraFollowPlayer(_camera, _player, _stage.Bounds, _stage.CameraBounds.ToArray());
+        _hud = new Hud.Hud(CurrentPlayer, viewport.Width);
+        _cameraFollowPlayer =
+            new CameraFollowPlayer(_camera, CurrentPlayer, CurrentStage.Bounds, CurrentStage.CameraBounds.ToArray());
 
         _enemies.Clear();
         _projectiles.Clear();
         _actors.Clear();
         _damageSources.Clear();
 
-        _actors.Add(_player);
-        foreach (var spawn in _stage.EnemySpawns)
+        _actors.Add(CurrentPlayer);
+        foreach (var spawn in CurrentStage.EnemySpawns)
         {
             var enemy = CreateEnemy(spawn);
             _enemies.Add(enemy);
             _actors.Add(enemy);
         }
 
-        foreach (var item in _stage.ItemSpawns) _items.Add(CreateItem(item));
+        foreach (var item in CurrentStage.ItemSpawns) _items.Add(CreateItem(item));
 
         _actors.AddRange(_items);
 
         // Bind commands to button presses
-        keyboardController.RegisterCommand(Keys.D, new PlayerMoveRightCommand(_player));
-        keyboardController.RegisterCommand(Keys.A, new PlayerMoveLeftCommand(_player));
-        keyboardController.RegisterPressCommand(Keys.Space, new PlayerJumpCommand(_player));
+        keyboardController.RegisterCommand(Keys.D, new PlayerMoveRightCommand(CurrentPlayer));
+        keyboardController.RegisterCommand(Keys.A, new PlayerMoveLeftCommand(CurrentPlayer));
+        keyboardController.RegisterPressCommand(Keys.Space, new PlayerJumpCommand(CurrentPlayer));
         keyboardController.RegisterPressCommand(Keys.N,
-            new PlayerAttackCommand(_player, attack => _attacks.Add(attack)));
+            new PlayerAttackCommand(CurrentPlayer, attack => _attacks.Add(attack)));
         keyboardController.RegisterPressCommand(Keys.Z,
-            new PlayerAttackCommand(_player, attack => _attacks.Add(attack)));
-        keyboardController.RegisterPressCommand(Keys.E, new PlayerDamageCommand(_player));
+            new PlayerAttackCommand(CurrentPlayer, attack => _attacks.Add(attack)));
         keyboardController.RegisterPressCommand(Keys.M, new ToggleMusicCommand(_backgroundMusic));
         keyboardController.RegisterCommand(Keys.S,
             new EnterPipeCommand(() => TryEnterPipe(PipeDirection.Down)));
@@ -229,19 +241,19 @@ public class GameplayState : IGameState
             new EnterPipeCommand(() => TryEnterPipe(PipeDirection.Right)));
         keyboardController.RegisterCommand(Keys.W,
             new EnterPipeCommand(() => TryEnterPipe(PipeDirection.Up)));
-        keyboardController.RegisterPressCommand(Keys.F3,
-            new ToggleHitboxesCommand(() => _showHitboxes = !_showHitboxes));
 
-        var boomerangCommand = new PlayerThrowBoomerangCommand(_player, projectile => _projectiles.Add(projectile));
-        var bombCommand = new PlayerThrowBombCommand(_player, projectile => _projectiles.Add(projectile));
-        var fireCommand = new PlayerShootFireCommand(_player, projectile => _projectiles.Add(projectile));
-        var bowDrawCommand = new PlayerBowDrawCommand(_player);
+        var boomerangCommand =
+            new PlayerThrowBoomerangCommand(CurrentPlayer, projectile => _projectiles.Add(projectile));
+        var bombCommand = new PlayerThrowBombCommand(CurrentPlayer, projectile => _projectiles.Add(projectile));
+        var fireCommand = new PlayerShootFireCommand(CurrentPlayer, projectile => _projectiles.Add(projectile));
+        var bowDrawCommand = new PlayerBowDrawCommand(CurrentPlayer);
         //var bowDrawCommandNumber = new PlayerBowDrawCommand(_player, false);
-        var bowReleaseCommand = new PlayerBowReleaseCommand(_player, projectile => _projectiles.Add(projectile));
+        var bowReleaseCommand = new PlayerBowReleaseCommand(CurrentPlayer, projectile => _projectiles.Add(projectile));
         //var bowReleaseCommandNumber =
         //new PlayerBowReleaseCommand(_player, projectile => _projectiles.Add(projectile), false);
         var currentItemCommand =
-            new PlayerUseCurrentItemCommand(_player, [boomerangCommand, bombCommand, fireCommand, bowDrawCommand]);
+            new PlayerUseCurrentItemCommand(CurrentPlayer,
+                [boomerangCommand, bombCommand, fireCommand, bowDrawCommand]);
 
         keyboardController.RegisterPressCommand(Keys.K, currentItemCommand);
         keyboardController.RegisterReleaseCommand(Keys.K, bowReleaseCommand);
@@ -253,24 +265,23 @@ public class GameplayState : IGameState
         //keyboardController.RegisterPressCommand(Keys.D4, bowDrawCommandNumber);
         //keyboardController.RegisterReleaseCommand(Keys.D4, bowReleaseCommandNumber);
 
-        keyboardController.RegisterPressCommand(Keys.Q, new ExitCommand(_game));
-        keyboardController.RegisterPressCommand(Keys.R, new ResetCommand(this));
         keyboardController.RegisterPressCommand(Keys.Escape, new PauseCommand(_pauseState, _stateManager));
+        keyboardController.RegisterPressCommand(Keys.OemTilde, new DebugCommand(_debugMenuState, _stateManager));
 
-        _controllers = new List<IController> { keyboardController, mouseController };
-        
-        _playerStatusChecker = new PlayerStatusChecker(_player, _stateManager, this, _graphicsDevice);
+        _controllers = [keyboardController, mouseController];
+
+        _playerStatusChecker = new PlayerStatusChecker(CurrentPlayer, _stateManager, this, _graphicsDevice);
     }
 
     private IEnemy CreateEnemy(EnemySpawn spawn)
     {
         return spawn.Type switch
         {
-            StageCellType.Aquamentus => new AquamentusEnemy(_player, _projectiles, spawn.Position),
-            StageCellType.Keese => new KeeseEnemy(_stage.GroundY, spawn.Position),
+            StageCellType.Aquamentus => new AquamentusEnemy(CurrentPlayer, _projectiles, spawn.Position),
+            StageCellType.Keese => new KeeseEnemy(CurrentStage.GroundY, spawn.Position),
             StageCellType.Stalfo => CreateStalfoEnemy(spawn.Position),
-            StageCellType.Wizzrobe => CreateWizzrobeEnemy(_player, _projectiles, spawn.Position),
-            StageCellType.WallMaster => CreateWallmasterEnemy(_player, spawn.Position),
+            StageCellType.Wizzrobe => CreateWizzrobeEnemy(CurrentPlayer, _projectiles, spawn.Position),
+            StageCellType.WallMaster => CreateWallmasterEnemy(CurrentPlayer, spawn.Position),
             _ => throw new ArgumentOutOfRangeException(nameof(spawn), spawn.Type, "Unsupported enemy spawn type.")
         };
     }
@@ -278,21 +289,21 @@ public class GameplayState : IGameState
     private StalfoEnemy CreateStalfoEnemy(Vector2 spawnPosition)
     {
         var stalfo = new StalfoEnemy(spawnPosition);
-        stalfo.SetStageCollision(new StalfoStageCollision(_stage.SolidTiles));
+        stalfo.SetStageCollision(new StalfoStageCollision(CurrentStage.SolidTiles));
         return stalfo;
     }
 
     private WizzrobeEnemy CreateWizzrobeEnemy(Player player, List<IProjectile> projectiles, Vector2 spawnPosition)
     {
         var wizzrobe = new WizzrobeEnemy(player, projectiles, spawnPosition);
-        wizzrobe.SetCollision(new WizzrobeCollision(_stage.SolidTiles));
+        wizzrobe.SetCollision(new WizzrobeCollision(CurrentStage.SolidTiles));
         return wizzrobe;
     }
 
     private WallmasterEnemy CreateWallmasterEnemy(Player player, Vector2 spawnPosition)
     {
         var wallmaster = new WallmasterEnemy(player, spawnPosition);
-        wallmaster.SetStageCollision(new WallmasterStageCollision(_stage.SolidTiles));
+        wallmaster.SetStageCollision(new WallmasterStageCollision(CurrentStage.SolidTiles));
         return wallmaster;
     }
 
@@ -312,5 +323,49 @@ public class GameplayState : IGameState
             StageCellType.TorchItem => new TorchItem(center),
             _ => throw new ArgumentOutOfRangeException(nameof(spawn), spawn.Type, "Unsupported item spawn type.")
         };
+    }
+
+    internal void SetBlackBackground(bool isBlack)
+    {
+        _isInBlackBackground = isBlack;
+    }
+
+    internal void ClearEnemies()
+    {
+        _enemies.Clear();
+        _actors.RemoveAll(actor => actor is IEnemy);
+    }
+
+    internal void ClearItems()
+    {
+        _items.Clear();
+        _actors.RemoveAll(actor => actor is IItem);
+    }
+
+    internal void ClearProjectiles()
+    {
+        _projectiles.Clear();
+    }
+
+    internal void SpawnEnemy(StageCellType type, Vector2 position)
+    {
+        var spawn = new EnemySpawn(type, position);
+        var enemy = CreateEnemy(spawn);
+        _enemies.Add(enemy);
+        _actors.Add(enemy);
+    }
+
+    internal void SpawnItem(StageCellType type, Vector2 position)
+    {
+        var spawn = new ItemSpawn(type, position);
+        var item = CreateItem(spawn);
+        _items.Add(item);
+        _actors.Add(item);
+    }
+
+    internal void SyncControllers()
+    {
+        foreach (var controller in _controllers.OfType<KeyboardController>())
+            controller.SyncState();
     }
 }

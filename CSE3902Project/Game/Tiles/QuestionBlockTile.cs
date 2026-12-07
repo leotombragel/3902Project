@@ -1,4 +1,5 @@
 using CSE3902Project.Game.Audio;
+using CSE3902Project.Game.Collision;
 using CSE3902Project.Game.Graphics;
 using Microsoft.Xna.Framework;
 
@@ -22,9 +23,9 @@ public class QuestionBlockTile : Tile
     }
 
     //pops the item out when hit from below, then becomes a used block
-    public override void HitFromBelow()
+    public override void Hit(CollisionSide side)
     {
-        if (_isUsed || !_contents.HasItem)
+        if (side != CollisionSide.Top || _isUsed || !_contents.HasItem)
         {
             return;
         }

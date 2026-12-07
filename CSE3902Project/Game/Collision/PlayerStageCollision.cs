@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using CSE3902Project.Game.Entity;
 using CSE3902Project.Game.Tiles;
 using Microsoft.Xna.Framework;
@@ -97,7 +98,7 @@ public class PlayerStageCollision
         feetBox.Y += 1;
 
         bool standingOnTile = false;
-        foreach (ITile tile in _tiles)
+        foreach (ITile tile in _tiles.Where(t => t.IsCollisionEnabled))
         {
             if (feetBox.Intersects(tile.Bounds))
             {

@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using CSE3902Project.Game.Audio;
 using CSE3902Project.Game.Collision;
 using CSE3902Project.Game.Damage;
@@ -7,48 +9,44 @@ using CSE3902Project.Game.Graphics;
 using CSE3902Project.Game.Items;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using System;
-using System.Collections.Generic;
 
 namespace CSE3902Project.Game.Entity;
 
 public class Player : IStatefulEntity, IAnimatable, ICombatActor, IUsesItems
 {
-    public PlayerMovement Movement { get; private set; }
-    
     // Stage collision (walking on tiles)
     // the box is smaller than the 64x64 sprite and moves over when the player turns around
     private const int HitboxWidth = 24;
     private const int HitboxHeight = 30;
     private const int HitboxTop = 32;
 
-    // Etc
-    private const int StartingPosX = 200;
-    private readonly AnimationController _animationController;
-    public int Health { get; set; } = 3;
-    public int Rupees { get; set; } = 0;
-    public bool FinishedLevel { get; set; }
-    
     // Sprite adjustment
     private static readonly Vector2 DeadSpriteCenter = new(10.0f, 22.5f);
     private static readonly int StabFrameWidth = 21;
 
+    // Etc
+    private readonly AnimationController _animationController;
+
     // Collision
     public readonly IHurtbox _bodyHurtbox;
-    private int _iFramesBuffer = 0; //invincibilty frames
     private readonly List<IItem> _items = new();
 
-    public Player(int groundHeight)
+    public SoundEffectFactory Sound = SoundEffectFactory.Instance;
+    private int _iFramesBuffer; //invincibilty frames
+
+    public Player()
     {
         Movement = new PlayerMovement(this);
-        StartingPosY =
-            groundHeight - 32 -
-            32; // Assuming the player sprite is 32 pixels tall and we want it to be above the ground tile
-        Position = new Vector2(StartingPosX, StartingPosY);
         _animationController = new AnimationController(this, new PlayerAnimationFactory());
         CurrentState = new PlayerIdleState(this);
         _bodyHurtbox = new BodyHurtbox(this, new Point(8, 31), new Point(32, 32));
     }
+
+    public PlayerMovement Movement { get; }
+    public int Health { get; set; } = 3;
+    public int Rupees { get; set; }
+    public bool FinishedLevel { get; set; }
+    public bool IsInvincible { get; set; }
 
     // Animation data
     public Sprite Sprite { get; set; }
@@ -60,8 +58,6 @@ public class Player : IStatefulEntity, IAnimatable, ICombatActor, IUsesItems
     public bool ShouldManagePosition { get; set; } = true;
 
     public bool AcceptsStateChanges { get; set; } = true;
-
-    public int StartingPosY { get; } = 100;
 
     /// the box used for walking on tiles (smaller than the whole sprite)
     public Rectangle StageHitbox
@@ -78,18 +74,16 @@ public class Player : IStatefulEntity, IAnimatable, ICombatActor, IUsesItems
 
     public SpriteAnimation Animation { get; set; }
 
-    public SoundEffectFactory Sound = SoundEffectFactory.Instance;
-
     public virtual void Update(GameTime gameTime)
     {
         _animationController.Update(gameTime);
         Animation?.Update(gameTime);
         CurrentState.Update(gameTime);
 
-        if(!_bodyHurtbox.IsEnabled) //invincibility frames
+        if (!_bodyHurtbox.IsEnabled) //invincibility frames
         {
             _iFramesBuffer += 1;
-            if(_iFramesBuffer > 60)
+            if (_iFramesBuffer > 60)
             {
                 _bodyHurtbox.IsEnabled = true;
                 _iFramesBuffer = 0;
@@ -102,12 +96,12 @@ public class Player : IStatefulEntity, IAnimatable, ICombatActor, IUsesItems
     public void Draw(SpriteBatch spriteBatch)
     {
         var drawPosition = Position;
-        
+
         if (Animation?.Sprite is not null)
         {
             var sprite = Animation.Sprite;
             var sourceRect = sprite.SourceRectangle;
-            
+
             switch (CurrentState)
             {
                 case PlayerDeadState when sprite.Origin != Vector2.Zero:
@@ -121,7 +115,7 @@ public class Player : IStatefulEntity, IAnimatable, ICombatActor, IUsesItems
                     break;
             }
         }
-        
+
         _animationController.Draw(spriteBatch, drawPosition, IsFacingLeft);
     }
 
@@ -139,32 +133,20 @@ public class Player : IStatefulEntity, IAnimatable, ICombatActor, IUsesItems
 
     public void TakeDamage(DamageInfo damageInfo)
     {
+        if (IsInvincible) return;
+
         Sound.PlayPlayerHitSFX();
         Health -= 1;
-        if (CurrentItem is not null)
-        {
-            CurrentItem = null;
-        }
+        if (CurrentItem is not null) CurrentItem = null;
 
         CancelBow();
-        
+
         Console.WriteLine($"Player took damage. Source: {damageInfo.Source}");
         Console.WriteLine($"Player health: {Health}");
         _bodyHurtbox.IsEnabled = false;
 
         if (Health <= 0)
             Die();
-    }
-
-    public void Die()
-    {
-        if (IsDead || CurrentState is PlayerDeadState) return;
-
-        Health = 0;
-        CurrentItem = null;
-        CancelBow();
-        Sound.PlayPlayerDeathSFX();
-        ChangeState(new PlayerDeadState(this));
     }
 
     public void FlipDirection()
@@ -186,17 +168,15 @@ public class Player : IStatefulEntity, IAnimatable, ICombatActor, IUsesItems
     }
 
     public IItem CurrentItem { get; private set; }
-    
+
     public void InteractWithItem(IItem item)
     {
-        if(item is not RupeeItem
-        && item is not HeartItem
-        && item is not KeyItem
-        && item is not ArrowItem
-        && item is not BowItem)
-        {
+        if (item is not RupeeItem
+            && item is not HeartItem
+            && item is not KeyItem
+            && item is not ArrowItem
+            && item is not BowItem)
             CancelBow();
-        }
 
         switch (item)
         {
@@ -224,7 +204,24 @@ public class Player : IStatefulEntity, IAnimatable, ICombatActor, IUsesItems
                 break;
         }
     }
-    
+
+    public void ClearCurrentItem()
+    {
+        CurrentItem = null;
+        CancelBow();
+    }
+
+    public void Die()
+    {
+        if (IsInvincible || IsDead || CurrentState is PlayerDeadState) return;
+
+        Health = 0;
+        CurrentItem = null;
+        CancelBow();
+        Sound.PlayPlayerDeathSFX();
+        ChangeState(new PlayerDeadState(this));
+    }
+
     private void CancelBow()
     {
         if (!IsUsingBow) return;

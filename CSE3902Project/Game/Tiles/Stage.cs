@@ -17,6 +17,7 @@ public class Stage
         new(2, 1, PipeDirection.Down, 236, 0, 1, 1, PipeDirection.Up, false);
 
     private readonly int _mapTop;
+    private Vector2 _playerSpawnPosition;
 
     public Stage(int screenHeight)
     {
@@ -52,14 +53,6 @@ public class Stage
         BuildSolidRectangles();
     }
 
-    private static string NormalizeCsvCell(string cell)
-    {
-        cell = cell.Trim().TrimStart('\uFEFF');
-        return cell.Length >= 2 && cell[0] == '"' && cell[^1] == '"'
-            ? cell[1..^1]
-            : cell;
-    }
-
     public int GroundY { get; }
     public Rectangle Bounds { get; }
     public IReadOnlyList<CameraBoundsArea> CameraBounds { get; }
@@ -80,7 +73,14 @@ public class Stage
     //items that popped out of blocks, the game turns these into real items
     public List<ItemSpawn> PoppedItems { get; } = new();
     public string[] MapRows { get; }
-    public Vector2 PlayerSpawnPosition { get; private set; }
+
+    private static string NormalizeCsvCell(string cell)
+    {
+        cell = cell.Trim().TrimStart('\uFEFF');
+        return cell.Length >= 2 && cell[0] == '"' && cell[^1] == '"'
+            ? cell[1..^1]
+            : cell;
+    }
 
     public void Update(GameTime gameTime)
     {
@@ -184,7 +184,7 @@ public class Stage
 
         if (cellType == StageCellType.PlayerSpawn)
         {
-            PlayerSpawnPosition = position;
+            _playerSpawnPosition = position;
             hasPlayerSpawn = true;
             return;
         }
@@ -338,5 +338,26 @@ public class Stage
         }
 
         SolidRectangles.AddRange(rectangles);
+    }
+
+    /// <summary>
+    ///     If a checkpoint tile is activated in the current level, the rightmost checkpoint is returned. Otherwise, returns
+    ///     the default player spawn position defined in the level CSV. Checkpoint data does not persist between levels,
+    ///     so to have the player respawn at the checkpoint, this must be called before the original stage is cleared.
+    /// </summary>
+    /// <returns>The position where the player should spawn.</returns>
+    public Vector2 GetPlayerSpawnPosition()
+    {
+        CheckpointTile rightmostCheckpoint = null;
+
+        foreach (var tile in SolidTiles.Where(t => t.Type is TileType.Checkpoint))
+        {
+            var checkpointTile = (CheckpointTile)tile;
+            if (checkpointTile.IsActivated && (rightmostCheckpoint is null ||
+                                               checkpointTile.Position.X > rightmostCheckpoint.Position.X))
+                rightmostCheckpoint = checkpointTile;
+        }
+
+        return rightmostCheckpoint?.Position ?? _playerSpawnPosition;
     }
 }
