@@ -30,6 +30,7 @@ public class GameplayState : IGameState
     private readonly List<IEnemy> _enemies = new();
     private readonly Game1 _game;
     private readonly GraphicsDevice _graphicsDevice;
+    private readonly string _levelFileName;
 
     // Other
     private readonly PauseState _pauseState;
@@ -49,11 +50,12 @@ public class GameplayState : IGameState
     // Standalone stage elements
     private PlayerStatusChecker _playerStatusChecker;
 
-    public GameplayState(GraphicsDevice graphics, StateManager stateManager, Game1 game)
+    public GameplayState(GraphicsDevice graphics, StateManager stateManager, Game1 game, string levelFileName)
     {
         _stateManager = stateManager;
         _graphicsDevice = graphics;
         _game = game;
+        _levelFileName = levelFileName;
 
         _collisionSystem = new CollisionSystem(graphics);
         _pauseState = new PauseState(graphics, stateManager, game);
@@ -132,7 +134,8 @@ public class GameplayState : IGameState
         spriteBatch.Begin(samplerState: SamplerState.PointClamp, transformMatrix: _camera.GetTransform());
         CurrentStage.Draw(spriteBatch);
         CurrentPlayer.Draw(spriteBatch);
-        if (CurrentPlayer.CurrentState is PlayerEnteringPipeState { IsEnteringPipe: true })
+        if (CurrentPlayer.CurrentState is PlayerEnteringPipeState { IsEnteringPipe: true } or
+            PlayerExitingPipeState { IsExitingPipe: true })
             CurrentStage.DrawPipeTilesInForeground(spriteBatch);
         foreach (var item in _items) item.Draw(spriteBatch);
         foreach (var projectile in _projectiles) projectile.Draw(spriteBatch);
@@ -175,7 +178,7 @@ public class GameplayState : IGameState
 
         var viewport = _graphicsDevice.Viewport;
         _background = new Background(viewport.Width, viewport.Height);
-        CurrentStage = new Stage(viewport.Height);
+        CurrentStage = new Stage(viewport.Height, _levelFileName);
         _items = new List<IItem>();
 
         CurrentPlayer = new Player();

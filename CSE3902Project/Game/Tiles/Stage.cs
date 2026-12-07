@@ -12,9 +12,9 @@ public class Stage
     private readonly int _mapTop;
     private Vector2 _playerSpawnPosition;
 
-    public Stage(int screenHeight)
+    public Stage(int screenHeight, string levelFileName)
     {
-        var data = new StageLoader().Load(screenHeight);
+        var data = new StageLoader().Load(screenHeight, levelFileName);
 
         _mapTop = data.MapTop;
         _playerSpawnPosition = data.PlayerSpawnPosition;
