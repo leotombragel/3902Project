@@ -21,6 +21,7 @@ public class WizzrobeEnemy : StatefulEntityBase, IEnemy
     private static readonly Random _rng = new();
     public IHurtbox _bodyHurtbox { get; set; }
     private WizzrobeCollision _collision;
+    private readonly WizzrobeVisibilityCheck _visibilityCheck;
 
     //animation
     private readonly AnimationController _animationController;
@@ -38,7 +39,6 @@ public class WizzrobeEnemy : StatefulEntityBase, IEnemy
     public WizzrobeProjectile fireball;
     private int FireballBuffer; //timer to allow him to become visible AND THEN throw fireball
     private bool fireballThrown;
-    private int VisibilityBuffer;
     public List<IProjectile> _projectiles;
     
     public WizzrobeEnemy(Player player, List<IProjectile> projectiles)
@@ -47,6 +47,7 @@ public class WizzrobeEnemy : StatefulEntityBase, IEnemy
         IsFacingLeft = true;
         _animationController = new AnimationController(this, new WizzrobeAnimationFactory());
         CurrentState = new WizzrobeInvisibleState(this);
+        _visibilityCheck = new WizzrobeVisibilityCheck(this);
         fireballThrown = false;
 
         _player = player;
@@ -83,6 +84,11 @@ public class WizzrobeEnemy : StatefulEntityBase, IEnemy
         _collision = coll;
     }
 
+    internal void ResetFireballThrown()
+    {
+        fireballThrown = false;
+    }
+
     public virtual void Update(GameTime gameTime)
     {
         //waits until the player is close to spawn, so wizzrobe just 
@@ -105,7 +111,7 @@ public class WizzrobeEnemy : StatefulEntityBase, IEnemy
             Animation?.Update(gameTime);
             CurrentState.Update(gameTime);
 
-            if (CheckVisibilityBuffer()) UpdatePosition();
+            if (_visibilityCheck.Update()) UpdatePosition();
 
             if (CheckFireballBuffer()) ThrowFireball();
         }
@@ -119,46 +125,11 @@ public class WizzrobeEnemy : StatefulEntityBase, IEnemy
             }
             else{
                 SoundEffectFactory Sound = SoundEffectFactory.Instance;
-                Sound.PlayEnemyDeathSFX();
+                Sound.PlayEnemyDeathSfx();
                 IsDead = true;
                 //play pop animation
             }
         }
-    }
-
-    public bool CheckVisibilityBuffer()
-    {
-        if (CurrentState is WizzrobeInvisibleState)
-        {
-            _bodyHurtbox = new BodyHurtbox(this, new Point(0, 0), new Point(0,0)); //hurtbox of area 0 
-            fireballThrown = false;
-            if (VisibilityBuffer < 60)
-            {
-                VisibilityBuffer += 1;
-            }
-            else
-            {
-                VisibilityBuffer = 0;
-                ChangeState(new WizzrobeVisibleState(this));
-                return true;
-            }
-        }
-        else if (CurrentState is WizzrobeVisibleState)
-        {
-            _bodyHurtbox = new BodyHurtbox(this, new Point(0, 0), new Point(34, 40));
-            if (VisibilityBuffer < 300)
-            {
-                VisibilityBuffer += 1;
-            }
-            else
-            {
-                VisibilityBuffer = 0;
-                ChangeState(new WizzrobeInvisibleState(this));
-                return true;
-            }
-        }
-
-        return false;
     }
 
     public void UpdatePosition()
@@ -213,7 +184,7 @@ public class WizzrobeEnemy : StatefulEntityBase, IEnemy
             SoundEffectFactory Sound = SoundEffectFactory.Instance;
             if (isOnScreen())
             {
-                Sound.PlayFireballSFX();
+                Sound.PlayFireballSfx();
             }
             fireball = new WizzrobeProjectile(Position.X, Position.Y, IsFacingLeft, this);
             _projectiles.Add(fireball);

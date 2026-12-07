@@ -118,7 +118,7 @@ public class BombProjectile : IProjectile
         if (!HasExploded)
         {
             HasExploded = true;
-            Sound.PlayExplosionSFX();
+            Sound.PlayExplosionSfx();
         }
 
         Animation?.Update(gameTime);

@@ -39,7 +39,7 @@ public sealed class EnterPipeCommand : ICommand
                 playerHitbox.Intersects(pipe.InteractionBounds));
         if (entrance is null) return;
 
-        Sound.PlayPipeTravelSFX();
+        Sound.PlayPipeTravelSfx();
         var pipeIndex = _stage.PipeEntrances.IndexOf(entrance);
         var exitPosition = _stage.GetPipeExitPosition(entrance);
 
