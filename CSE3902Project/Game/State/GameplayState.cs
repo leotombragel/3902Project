@@ -232,7 +232,6 @@ public class GameplayState : IGameState
             new PlayerAttackCommand(CurrentPlayer, attack => _attacks.Add(attack)));
         keyboardController.RegisterPressCommand(Keys.Z,
             new PlayerAttackCommand(CurrentPlayer, attack => _attacks.Add(attack)));
-        keyboardController.RegisterPressCommand(Keys.E, new PlayerDamageCommand(CurrentPlayer));
         keyboardController.RegisterPressCommand(Keys.M, new ToggleMusicCommand(_backgroundMusic));
         keyboardController.RegisterCommand(Keys.S,
             new EnterPipeCommand(() => TryEnterPipe(PipeDirection.Down)));
@@ -242,8 +241,6 @@ public class GameplayState : IGameState
             new EnterPipeCommand(() => TryEnterPipe(PipeDirection.Right)));
         keyboardController.RegisterCommand(Keys.W,
             new EnterPipeCommand(() => TryEnterPipe(PipeDirection.Up)));
-        keyboardController.RegisterPressCommand(Keys.F3,
-            new ToggleHitboxesCommand(() => ShowHitboxes = !ShowHitboxes));
 
         var boomerangCommand =
             new PlayerThrowBoomerangCommand(CurrentPlayer, projectile => _projectiles.Add(projectile));
@@ -268,12 +265,10 @@ public class GameplayState : IGameState
         //keyboardController.RegisterPressCommand(Keys.D4, bowDrawCommandNumber);
         //keyboardController.RegisterReleaseCommand(Keys.D4, bowReleaseCommandNumber);
 
-        keyboardController.RegisterPressCommand(Keys.Q, new ExitCommand(_game));
-        keyboardController.RegisterPressCommand(Keys.R, new ResetCommand(this, false));
         keyboardController.RegisterPressCommand(Keys.Escape, new PauseCommand(_pauseState, _stateManager));
         keyboardController.RegisterPressCommand(Keys.OemTilde, new DebugCommand(_debugMenuState, _stateManager));
 
-        _controllers = new List<IController> { keyboardController, mouseController };
+        _controllers = [keyboardController, mouseController];
 
         _playerStatusChecker = new PlayerStatusChecker(CurrentPlayer, _stateManager, this, _graphicsDevice);
     }
