@@ -43,7 +43,7 @@ public class Game1 : Microsoft.Xna.Framework.Game
         SoundEffectFactory.Instance.LoadAllContent(Content);
 
         _stateManager = new StateManager();
-        _stateManager.Push(new GameplayState(GraphicsDevice, _stateManager, this));
+        _stateManager.Push(new GameplayState(GraphicsDevice, _stateManager, this, "1-2LevelExcel.csv"));
     }
 
     protected override void Update(GameTime gameTime)

@@ -42,12 +42,19 @@ public sealed class EnterPipeCommand : ICommand
         Sound.PlayPipeTravelSfx();
         var pipeIndex = _stage.PipeEntrances.IndexOf(entrance);
         var exitPosition = _stage.GetPipeExitPosition(entrance);
+        var exitBounds = _stage.PipeExitBounds[pipeIndex];
 
         _player.ChangeState(new PlayerEnteringPipeState(_player, entrance.Bounds, _inputDirection, () =>
         {
             if (pipeIndex == 0) _setBlackBackground(true);
             else if (pipeIndex == 1) _setBlackBackground(false);
             _player.Movement.TeleportTo(exitPosition);
+
+            if (entrance.Signature.HasExitAnimation)
+            {
+                _player.ChangeState(new PlayerExitingPipeState(
+                    _player, exitBounds, entrance.Signature.ExitDirection));
+            }
         }));
     }
 }

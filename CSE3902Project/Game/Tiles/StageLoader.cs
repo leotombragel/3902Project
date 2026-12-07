@@ -18,9 +18,9 @@ internal sealed class StageLoader
     private Vector2 _playerSpawnPosition;
     private bool _hasPlayerSpawn;
 
-    public StageLoadData Load(int screenHeight)
+    public StageLoadData Load(int screenHeight, string levelFileName)
     {
-        var mapPath = Path.Combine(AppContext.BaseDirectory, "Content", "levelFiles", "1-1LevelExcel.csv");
+        var mapPath = Path.Combine(AppContext.BaseDirectory, "Content", "levelFiles", levelFileName);
         var mapRows = File.ReadAllLines(mapPath);
         var mapRowCount = mapRows.Length;
         while (mapRowCount > 0 && string.IsNullOrWhiteSpace(mapRows[mapRowCount - 1])) mapRowCount--;
