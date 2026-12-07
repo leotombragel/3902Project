@@ -73,7 +73,7 @@ public class PlayerMovement
         //can only jump when standing on something
         if (!IsOnGround) return;
 
-        _player.Sound.PlayJumpSFX();
+        _player.Sound.PlayJumpSfx();
         IsOnGround = false;
         IsJumping = true;
         if (!_player.IsUsingBow)

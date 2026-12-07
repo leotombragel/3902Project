@@ -135,7 +135,7 @@ public class Player : IStatefulEntity, IAnimatable, ICombatActor, IUsesItems
     {
         if (IsInvincible) return;
 
-        Sound.PlayPlayerHitSFX();
+        Sound.PlayPlayerHitSfx();
         Health -= 1;
         if (CurrentItem is not null) CurrentItem = null;
 
@@ -186,7 +186,7 @@ public class Player : IStatefulEntity, IAnimatable, ICombatActor, IUsesItems
                 CurrentItem = new BowItem(item.Position);
                 return;
             case RupeeItem:
-                Sound.PlayCollectRupeeSFX();
+                Sound.PlayCollectRupeeSfx();
                 Rupees += 1;
                 return;
             case HeartItem:
@@ -195,7 +195,7 @@ public class Player : IStatefulEntity, IAnimatable, ICombatActor, IUsesItems
             case KeyItem:
                 return; //we have no use for the key yet
             case TriforceItem:
-                Sound.PlayTriforceSFX();
+                Sound.PlayTriforceSfx();
                 ChangeState(new PlayerTriforceState(this));
                 return;
             default:
@@ -218,7 +218,7 @@ public class Player : IStatefulEntity, IAnimatable, ICombatActor, IUsesItems
         Health = 0;
         CurrentItem = null;
         CancelBow();
-        Sound.PlayPlayerDeathSFX();
+        Sound.PlayPlayerDeathSfx();
         ChangeState(new PlayerDeadState(this));
     }
 
@@ -231,7 +231,7 @@ public class Player : IStatefulEntity, IAnimatable, ICombatActor, IUsesItems
 
     public void ReleaseBow()
     {
-        Sound.PlayBowShotSFX();
+        Sound.PlayBowShotSfx();
         IsUsingBow = false;
         SwitchToInactiveState();
     }

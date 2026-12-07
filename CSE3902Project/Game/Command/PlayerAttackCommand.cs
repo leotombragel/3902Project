@@ -26,7 +26,7 @@ public class PlayerAttackCommand : ICommand
             return;
         }
 
-        Sound.PlaySwordAttackSFX();
+        Sound.PlaySwordAttackSfx();
         _player.ChangeState(new PlayerStabState(_player));
         _spawnAttack(new SwordAttack(_player));
     }

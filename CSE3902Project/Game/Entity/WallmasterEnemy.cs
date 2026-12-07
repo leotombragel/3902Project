@@ -84,7 +84,7 @@ public class WallmasterEnemy : StatefulEntityBase, IEnemy
             else
             {
                 var Sound = SoundEffectFactory.Instance;
-                Sound.PlayEnemyDeathSFX();
+                Sound.PlayEnemyDeathSfx();
                 IsDead = true;
                 //play pop animation here
             }

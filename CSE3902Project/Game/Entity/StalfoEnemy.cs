@@ -97,7 +97,7 @@ public class StalfoEnemy : StatefulEntityBase, IEnemy
             else
             {
                 var Sound = SoundEffectFactory.Instance;
-                Sound.PlayEnemyDeathSFX();
+                Sound.PlayEnemyDeathSfx();
                 IsDead = true;
                 //play pop animation
             }

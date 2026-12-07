@@ -42,7 +42,7 @@ public class BrickTile : Tile
         }
         
         SoundEffectFactory Sound = SoundEffectFactory.Instance;
-        Sound.PlayBlockBreakingSFX();
+        Sound.PlayBlockBreakingSfx();
         _contents.PopOut(Position);
         _isBroken = true;
     }

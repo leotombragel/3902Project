@@ -31,7 +31,7 @@ public class QuestionBlockTile : Tile
         }
 
         SoundEffectFactory Sound = SoundEffectFactory.Instance;
-        Sound.PlayOpenBlockSFX();
+        Sound.PlayOpenBlockSfx();
         _contents.PopOut(Position);
         _isUsed = true;
         ChangeSprite(TileSpriteFactory.Instance.CreateStepSprite());

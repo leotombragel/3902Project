@@ -106,7 +106,7 @@ public class KeeseEnemy : StatefulEntityBase, IEnemy
             else
             {
                 var Sound = SoundEffectFactory.Instance;
-                Sound.PlayEnemyDeathSFX();
+                Sound.PlayEnemyDeathSfx();
                 IsDead = true;
                 //play pop animation here
             }

@@ -116,7 +116,7 @@ public class AquamentusEnemy : IEnemy
                 if (health == 0)
                 {
                     var Sound = SoundEffectFactory.Instance;
-                    Sound.PlayEnemyDeathSFX();
+                    Sound.PlayEnemyDeathSfx();
                     IsDead = true;
                     //play pop animation
                 }
@@ -206,7 +206,7 @@ public class AquamentusEnemy : IEnemy
     {
         var Sound = SoundEffectFactory.Instance;
 
-        if (isOnScreen()) Sound.PlayFireballSFX();
+        if (isOnScreen()) Sound.PlayFireballSfx();
         fireball1 = new AquamentusProjectile(Position.X, Position.Y, IsFacingLeft, MathHelper.ToRadians(25), this);
         _projectiles.Add(fireball1);
 

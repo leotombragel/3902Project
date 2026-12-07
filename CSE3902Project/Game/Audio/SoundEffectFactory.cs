@@ -50,67 +50,67 @@ public class SoundEffectFactory
     }
 
 
-    public void PlayBlockBreakingSFX()
+    public void PlayBlockBreakingSfx()
     {
         _blockBreaking.Play(1.0f, 0.0f, 0.0f);
     }
 
-    public void PlayBowShotSFX()
+    public void PlayBowShotSfx()
     {
         _bowShot.Play(0.5f, 0.0f, 0.0f);
     }
 
-    public void PlayCollectRupeeSFX()
+    public void PlayCollectRupeeSfx()
     {
         _collectRupee.Play(0.5f, 0.0f, 0.0f);
     }
 
-    public void PlayEnemyDeathSFX()
+    public void PlayEnemyDeathSfx()
     {
         _enemyDeath.Play(0.5f, 0.0f, 0.0f);
     }
 
-    public void PlayExplosionSFX()
+    public void PlayExplosionSfx()
     {
         _explosion.Play(0.5f, 0.0f, 0.0f);
     }
 
-    public void PlayFireballSFX()
+    public void PlayFireballSfx()
     {
         _fireball.Play(0.5f, 0.0f, 0.0f);
     }
 
-    public void PlayJumpSFX()
+    public void PlayJumpSfx()
     {
         _jump.Play(0.5f, 0.0f, 0.0f);
     }
 
-    public void PlayOpenBlockSFX()
+    public void PlayOpenBlockSfx()
     {
         _openBlock.Play(0.5f, 0.0f, 0.0f);
     }
 
-    public void PlayPipeTravelSFX()
+    public void PlayPipeTravelSfx()
     {
         _pipeTravel.Play(0.5f, 0.0f, 0.0f);
     }
 
-    public void PlayPlayerDeathSFX()
+    public void PlayPlayerDeathSfx()
     {
         _playerDeath.Play(0.5f, 0.0f, 0.0f);
     }
 
-    public void PlayPlayerHitSFX()
+    public void PlayPlayerHitSfx()
     {
         _playerHit.Play(0.3f, 0.0f, 0.0f);
     }
 
-    public void PlaySwordAttackSFX()
+    public void PlaySwordAttackSfx()
     {
         _swordAttack.Play(0.5f, 0.0f, 0.0f);
     }
 
-    public void PlayTriforceSFX()
+    public void PlayTriforceSfx()
     {
         _triforce.Play(0.1f, 0.0f, 0.0f);
     }
