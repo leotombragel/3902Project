@@ -6,6 +6,7 @@ using CSE3902Project.Game.Debug;
 using CSE3902Project.Game.Input;
 using Gum.DataTypes;
 using Gum.Forms.Controls;
+using Gum.Forms.DefaultVisuals.V3;
 using Gum.Wireframe;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -38,7 +39,7 @@ public class DebugMenuState : IGameState
 
         var closeCommand = new MenuActionCommand(CloseMenu);
         _keyboardController.RegisterPressCommand(Keys.Escape, closeCommand);
-        _keyboardController.RegisterPressCommand(Keys.F1, closeCommand);
+        _keyboardController.RegisterPressCommand(Keys.OemTilde, closeCommand);
 
         SetupUi(graphicsDevice.Viewport.Height);
     }
@@ -226,7 +227,8 @@ public class DebugMenuState : IGameState
                 };
                 var valueLabel = new Label
                 {
-                    Width = 4
+                    WidthUnits = DimensionUnitType.Absolute,
+                    Width = 80
                 };
                 var incButton = new Button
                 {

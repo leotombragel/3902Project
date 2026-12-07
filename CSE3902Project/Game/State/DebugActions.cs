@@ -120,6 +120,7 @@ public class DebugActions
     private void TeleportToSpawn()
     {
         _gameplayState.CurrentPlayer.Position = _gameplayState.CurrentStage.GetPlayerSpawnPosition();
+        _gameplayState.SetBlackBackground(false);
     }
 
     private void WarpToPipe(int pipeIndex)
