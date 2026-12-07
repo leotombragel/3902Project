@@ -57,8 +57,9 @@ public class PlayerDeadState : IState
             Y = _player.Movement.Velocity.Y + 0.1f
         };
 
-        // Reset player once he falls off the screen. Later we can also do things like subtracting lives.
-        if (_player.Position.Y > 1000)
+        // Reset player once he falls off the screen.
+        const int bottomY = 410;
+        if (_player.Position.Y > bottomY)
         {
             _player.Health = 3;
             _player.ShouldManagePosition = true;
@@ -70,6 +71,6 @@ public class PlayerDeadState : IState
 
     public void Exit()
     {
-        _player.IsDead = true;
+        _player.IsDead = true; // Flag that causes the GameOverScreen
     }
 }
