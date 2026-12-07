@@ -93,6 +93,11 @@ public class Stage
         foreach (var tile in SolidTiles) tile.Draw(spriteBatch);
     }
 
+    public void DrawPipeTilesInForeground(SpriteBatch spriteBatch)
+    {
+        foreach (var tile in SolidTiles.OfType<PipeTile>()) tile.Draw(spriteBatch);
+    }
+
     private int LoadStageFromCsv(
         string[][] mapTokens,
         int mapTop,

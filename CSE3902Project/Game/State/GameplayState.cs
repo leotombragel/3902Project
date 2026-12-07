@@ -7,6 +7,7 @@ using CSE3902Project.Game.Collision;
 using CSE3902Project.Game.Command;
 using CSE3902Project.Game.Damage;
 using CSE3902Project.Game.Entity;
+using CSE3902Project.Game.Entity.State.Player_States;
 using CSE3902Project.Game.Graphics;
 using CSE3902Project.Game.Input;
 using CSE3902Project.Game.Items;
@@ -19,8 +20,6 @@ namespace CSE3902Project.Game.State;
 
 public class GameplayState : IGameState
 {
-    private readonly SoundEffectFactory Sound = SoundEffectFactory.Instance;
-
     // Stage element collections
     private readonly List<ICombatActor> _actors = new();
     private readonly List<IAttack> _attacks = new();
@@ -133,6 +132,8 @@ public class GameplayState : IGameState
         spriteBatch.Begin(samplerState: SamplerState.PointClamp, transformMatrix: _camera.GetTransform());
         CurrentStage.Draw(spriteBatch);
         CurrentPlayer.Draw(spriteBatch);
+        if (CurrentPlayer.CurrentState is PlayerEnteringPipeState { IsEnteringPipe: true })
+            CurrentStage.DrawPipeTilesInForeground(spriteBatch);
         foreach (var item in _items) item.Draw(spriteBatch);
         foreach (var projectile in _projectiles) projectile.Draw(spriteBatch);
         foreach (var enemy in _enemies) enemy.Draw(spriteBatch);
@@ -155,24 +156,6 @@ public class GameplayState : IGameState
         spriteBatch.Begin(samplerState: SamplerState.PointClamp);
         _hud.Draw(spriteBatch);
         spriteBatch.End();
-    }
-
-    private void TryEnterPipe(PipeDirection inputDirection)
-    {
-        if (!CurrentPlayer.Movement.IsOnGround || CurrentPlayer.IsDead) return;
-
-        var playerHitbox = CurrentPlayer.StageHitbox;
-        var entrance = CurrentStage.PipeEntrances
-            .FirstOrDefault(pipe =>
-                pipe.Signature.EntranceDirection == inputDirection &&
-                playerHitbox.Intersects(pipe.InteractionBounds));
-        if (entrance is null) return;
-
-        Sound.PlayPipeTravelSFX();
-        CurrentPlayer.Movement.TeleportTo(CurrentStage.GetPipeExitPosition(entrance));
-        var pipeIndex = CurrentStage.PipeEntrances.IndexOf(entrance);
-        if (pipeIndex == 0) _isInBlackBackground = true;
-        else if (pipeIndex == 1) _isInBlackBackground = false;
     }
 
     private void CheckDeathZoneCollision()
@@ -234,13 +217,17 @@ public class GameplayState : IGameState
             new PlayerAttackCommand(CurrentPlayer, attack => _attacks.Add(attack)));
         keyboardController.RegisterPressCommand(Keys.M, new ToggleMusicCommand(_backgroundMusic));
         keyboardController.RegisterCommand(Keys.S,
-            new EnterPipeCommand(() => TryEnterPipe(PipeDirection.Down)));
+            new EnterPipeCommand(CurrentPlayer, CurrentStage, PipeDirection.Down,
+                isBlack => _isInBlackBackground = isBlack));
         keyboardController.RegisterCommand(Keys.A,
-            new EnterPipeCommand(() => TryEnterPipe(PipeDirection.Left)));
+            new EnterPipeCommand(CurrentPlayer, CurrentStage, PipeDirection.Left,
+                isBlack => _isInBlackBackground = isBlack));
         keyboardController.RegisterCommand(Keys.D,
-            new EnterPipeCommand(() => TryEnterPipe(PipeDirection.Right)));
+            new EnterPipeCommand(CurrentPlayer, CurrentStage, PipeDirection.Right,
+                isBlack => _isInBlackBackground = isBlack));
         keyboardController.RegisterCommand(Keys.W,
-            new EnterPipeCommand(() => TryEnterPipe(PipeDirection.Up)));
+            new EnterPipeCommand(CurrentPlayer, CurrentStage, PipeDirection.Up,
+                isBlack => _isInBlackBackground = isBlack));
 
         var boomerangCommand =
             new PlayerThrowBoomerangCommand(CurrentPlayer, projectile => _projectiles.Add(projectile));
