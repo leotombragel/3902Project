@@ -43,7 +43,7 @@ public class BombProjectile : IProjectile
 
     public ICombatActor Owner => _owner!;
     public DamageInfo Damage { get; }
-    public Rectangle Bounds => new(XPosition, YPosition, FrameWidth, FrameHeight);
+    public Rectangle Bounds => new(XPosition, YPosition, FrameWidth * 2, FrameHeight * 2);
     public bool IsCollisionEnabled => IsExploding && !IsFinished;
     public bool IsFinished { get; private set; }
     public bool HasHit(ICombatActor victim)
@@ -160,37 +160,8 @@ public class BombProjectile : IProjectile
                 break;
         }
 
-        /*if (!IsExploding)
-        {
-            _fuseTimer += (float)gameTime.ElapsedGameTime.TotalSeconds;
-            if (_fuseTimer < FuseDuration) return;
-
-            IsExploding = true;
-            Animation = new SpriteAnimation(
-                Sprite,
-                FrameWidth,
-                FrameHeight,
-                new[] { 2, 1, 0, 3 },
-                0.12f,
-                FrameStartX,
-                FrameStartY,
-                FrameBufferWidth);
-            return;
-        }
-        */
-        
-        //if (!HasExploded)
-        //{
-           // HasExploded = true;
-           // Sound.PlayExplosionSfx();
-        //}
-
         Animation?.Update(gameTime);
-        //if (Animation?.LoopCount > 0)
-        //{
-            //IsFinished = true;
-        //}
-    
+
     }
     
     public void Draw(SpriteBatch s)
