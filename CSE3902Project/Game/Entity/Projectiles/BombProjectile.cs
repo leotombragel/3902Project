@@ -14,7 +14,6 @@ namespace CSE3902Project.Game.Entity;
 public class BombProjectile : IProjectile
 {
     private const float FuseDuration = 2.0f;
-    private const float ExplosionFrameDuration = 0.12f;
     private const int FrameWidth = 21;
     private const int FrameHeight = 21;
     private const int ExplosionFrameStartX = 2;
@@ -63,6 +62,7 @@ public class BombProjectile : IProjectile
 
     public void OnHitTile()
     {
+        Console.WriteLine("hit tile");
     }
 
     public bool IsFacingLeft { get; private set; }
