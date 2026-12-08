@@ -34,16 +34,17 @@ public class BombProjectile : IProjectile
     public SpriteAnimation Animation { get; set; }
     public SoundEffectFactory Sound = SoundEffectFactory.Instance;
 
-    public bool IsTickingSlow { get; private set; } //bombs ticks slow, then fast, then explodes
+    public bool IsTickingSlow { get; private set; } //bombs ticks slow, then fast, then explodes 
     public bool IsTickingFast { get; private set; }
     public bool IsExploding { get; private set; }
     public bool HasExploded = false;
     private readonly ICombatActor _owner;
 
-    public ICombatActor Owner => _owner!;
+    public ICombatActor Owner { get; set; }
     public DamageInfo Damage { get; }
     public Rectangle Bounds => new(XPosition, YPosition, FrameWidth * 2, FrameHeight * 2);
-    public bool IsCollisionEnabled => IsExploding && !IsFinished;
+    public bool touchingTile = false;
+    public bool IsCollisionEnabled => true;
     public bool IsFinished { get; private set; }
     public bool HasHit(ICombatActor victim)
     {
@@ -60,8 +61,11 @@ public class BombProjectile : IProjectile
         // The explosion can damage each target once while it is active.
     }
 
+//collision for exploding bricks is handled checked in GameplayState
+//this is for giving the bomb "gravity"
     public void OnHitTile()
     {
+        touchingTile = true;
         Console.WriteLine("hit tile");
     }
 
@@ -82,6 +86,7 @@ public class BombProjectile : IProjectile
         IsFacingLeft = isFacingLeft;
         Velocity = new Vector2(isFacingLeft ? -ThrowSpeed : ThrowSpeed, 0.0f);
         _owner = owner;
+        Owner = null; //null until the bomb actually explodes
         Damage = new DamageInfo(this, 1, Vector2.Zero, DamageTeam.Player);
 
 
@@ -101,6 +106,11 @@ public class BombProjectile : IProjectile
 
     public void Update(GameTime gameTime)
     {
+        if (!touchingTile)
+        {
+            YPosition += 1; //simulate gravity
+        }
+
         _fuseTimer += (float)gameTime.ElapsedGameTime.TotalSeconds;
         switch (_fuseTimer)
         {
@@ -141,6 +151,7 @@ public class BombProjectile : IProjectile
             case >= FuseDuration:
                 if (!IsExploding)
                 {
+                    Owner = _owner;
                     Animation = new SpriteAnimation(
                     Sprite,
                     FrameWidth,

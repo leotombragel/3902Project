@@ -24,7 +24,7 @@ public class BoomerangProjectile : IProjectile
     public bool IsReturning = false;
     public bool IsFinished { get; private set; }
     public bool IsFacingLeft { get; private set; }
-    public ICombatActor Owner => _player;
+    public ICombatActor Owner {get; set; }
     public DamageInfo Damage { get; }
     public Rectangle Bounds => new(XPosition, YPosition, 24, 24);
     public bool IsCollisionEnabled => !IsFinished;
@@ -63,6 +63,7 @@ public class BoomerangProjectile : IProjectile
         IsFacingLeft = isFacingLeft;
         Velocity = new Vector2(isFacingLeft ? -ThrowSpeed : ThrowSpeed, 0.0f);
         Damage = new DamageInfo(this, 1, Vector2.Zero, DamageTeam.Player);
+        Owner = player;
 
         Sprite = SpriteFactory.Instance.CreateItemsSheet();
         Animation = new SpriteAnimation(

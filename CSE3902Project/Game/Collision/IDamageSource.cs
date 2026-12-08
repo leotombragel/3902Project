@@ -8,7 +8,7 @@ public interface IDamageSource
     /// <summary>
     ///     The owner, or source, of the damage.
     /// </summary>
-    ICombatActor Owner { get; }
+    ICombatActor Owner { get;set; }
 
     DamageInfo Damage { get; }
 

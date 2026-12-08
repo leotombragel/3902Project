@@ -12,7 +12,6 @@ namespace CSE3902Project.Game.Entity;
 public class WizzrobeProjectile : IProjectile
 {
     private readonly HashSet<ICombatActor> _hitTargets = new();
-    private readonly ICombatActor _owner;
     private const int ThrowSpeed = 2;
     private const int MaxOutboundDistance = 3000;
 
@@ -20,7 +19,7 @@ public class WizzrobeProjectile : IProjectile
     public SpriteAnimation Animation { get; set; }
 
     public bool IsFacingLeft { get; private set; }
-    public ICombatActor Owner => _owner!;
+    public ICombatActor Owner {get; set; }
     public DamageInfo Damage { get; }
     public Rectangle Bounds => new((int)XPosition, (int)YPosition, 8, 10);
     public bool IsCollisionEnabled => !IsFinished;
@@ -60,7 +59,7 @@ public class WizzrobeProjectile : IProjectile
         YPosition = startingY + 16;
         IsFacingLeft = isFacingLeft;
         Velocity = new Vector2(isFacingLeft ? -ThrowSpeed : ThrowSpeed, 0.0f);
-        _owner = owner;
+        Owner = owner;
         Damage = new DamageInfo(this, 1, Vector2.Zero, DamageTeam.Enemy);
 
         Sprite = SpriteFactory.Instance.CreateWizzrobeProjectileSprite();

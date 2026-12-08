@@ -19,7 +19,7 @@ public class AquamentusProjectile : IProjectile
     public SpriteAnimation Animation { get; set; }
 
     public bool IsFacingLeft { get; private set; }
-    public ICombatActor Owner { get; }
+    public ICombatActor Owner { get; set;}
     public DamageInfo Damage { get; }
 
     // TODO

@@ -33,6 +33,7 @@ public sealed class CollisionSystem
 
     private static bool CanDamage(IDamageSource source, ICombatActor victim)
     {
+        if (source.Owner == null ) return false;
         if (source.Owner == victim) return false;
         if (source.Owner.Team == victim.Team) return false;
         if (victim.IsDead) return false;

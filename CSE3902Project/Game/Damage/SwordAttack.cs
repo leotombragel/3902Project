@@ -14,7 +14,7 @@ public class SwordAttack : IAttack
         Damage = new DamageInfo(this, 1, Vector2.Zero, DamageTeam.Player);
     }
 
-    public ICombatActor Owner { get; }
+    public ICombatActor Owner { get; set;}
     public DamageInfo Damage { get; }
     public bool IsFinished => _elapsedSeconds >= 0.32f;
 
