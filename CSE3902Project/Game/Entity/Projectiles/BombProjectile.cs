@@ -17,8 +17,11 @@ public class BombProjectile : IProjectile
     private const float ExplosionFrameDuration = 0.12f;
     private const int FrameWidth = 21;
     private const int FrameHeight = 21;
-    private const int FrameStartX = 2;
-    private const int FrameStartY = 104;
+    private const int ExplosionFrameStartX = 2;
+    private const int ExplosionFrameStartY = 104;
+    private const int TickingFrameStartX = 98;
+    private const int TickingFrameStartY = 104;
+
     private const int FrameBufferWidth = 3;
     private const int BombIdleFrame = 4;
 
@@ -32,7 +35,8 @@ public class BombProjectile : IProjectile
     public SpriteAnimation Animation { get; set; }
     public SoundEffectFactory Sound = SoundEffectFactory.Instance;
 
-    public bool IsReturning = false;
+    public bool IsTickingSlow { get; private set; } //bombs ticks slow, then fast, then explodes
+    public bool IsTickingFast { get; private set; }
     public bool IsExploding { get; private set; }
     public bool HasExploded = false;
     private readonly ICombatActor _owner;
@@ -89,15 +93,74 @@ public class BombProjectile : IProjectile
     {
         var frameStride = FrameWidth + FrameBufferWidth;
         return new Rectangle(
-            FrameStartX + frameIndex * frameStride,
-            FrameStartY,
+            ExplosionFrameStartX + frameIndex * frameStride,
+            ExplosionFrameStartY,
             FrameWidth,
             FrameHeight);
     }
 
     public void Update(GameTime gameTime)
     {
-        if (!IsExploding)
+        _fuseTimer += (float)gameTime.ElapsedGameTime.TotalSeconds;
+        switch (_fuseTimer)
+        {
+            case < FuseDuration * 0.75f:
+                if (!IsTickingSlow)
+                {
+                    Animation = new SpriteAnimation(
+                    Sprite,
+                    FrameWidth,
+                    FrameHeight,
+                    2,
+                    0.12f,
+                    TickingFrameStartX,
+                    TickingFrameStartY,
+                    FrameBufferWidth);
+                    
+                }
+                IsTickingSlow = true;
+                break;
+
+            case >= FuseDuration * 0.75f and < FuseDuration:
+            if (!IsTickingFast)
+                {
+                    Animation = new SpriteAnimation(
+                    Sprite,
+                    FrameWidth,
+                    FrameHeight,
+                    2,
+                    0.05f,
+                    TickingFrameStartX,
+                    TickingFrameStartY,
+                    FrameBufferWidth);
+                    
+                }
+                IsTickingFast = true;
+                break;
+
+            case >= FuseDuration:
+                if (!IsExploding)
+                {
+                    Animation = new SpriteAnimation(
+                    Sprite,
+                    FrameWidth,
+                    FrameHeight,
+                    new[] { 2, 1, 0, 3 },
+                    0.12f,
+                    ExplosionFrameStartX,
+                    ExplosionFrameStartY,
+                    FrameBufferWidth);
+                    Sound.PlayExplosionSfx();
+                }
+                IsExploding = true;
+                if (Animation?.LoopCount > 0)
+                {
+                    IsFinished = true;
+                }
+                break;
+        }
+
+        /*if (!IsExploding)
         {
             _fuseTimer += (float)gameTime.ElapsedGameTime.TotalSeconds;
             if (_fuseTimer < FuseDuration) return;
@@ -114,19 +177,20 @@ public class BombProjectile : IProjectile
                 FrameBufferWidth);
             return;
         }
-
-        if (!HasExploded)
-        {
-            HasExploded = true;
-            Sound.PlayExplosionSfx();
-        }
+        */
+        
+        //if (!HasExploded)
+        //{
+           // HasExploded = true;
+           // Sound.PlayExplosionSfx();
+        //}
 
         Animation?.Update(gameTime);
-        if (Animation?.LoopCount > 0)
-        {
-            IsFinished = true;
-        }
-   
+        //if (Animation?.LoopCount > 0)
+        //{
+            //IsFinished = true;
+        //}
+    
     }
     
     public void Draw(SpriteBatch s)

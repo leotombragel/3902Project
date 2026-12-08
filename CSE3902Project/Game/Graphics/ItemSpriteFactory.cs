@@ -36,6 +36,11 @@ public class ItemSpriteFactory
         return new ItemArt(animation, new Point(12 * 2, 12 * 2));
     }
 
+    public ItemArt CreateBombArt()
+    {
+        return CreateLinkSheetArt(new Rectangle(102, 108, 14, 16));
+    }
+
     public ItemArt CreateBowArt()
     {
         return CreateLinkSheetArt(new Rectangle(32, 156, 8, 16));
@@ -44,11 +49,6 @@ public class ItemSpriteFactory
     public ItemArt CreateArrowArt()
     {
         return CreateLinkSheetArt(new Rectangle(32, 132, 7, 16));
-    }
-
-    public ItemArt CreateBombArt()
-    {
-        return CreateLinkSheetArt(new Rectangle(102, 108, 14, 16));
     }
 
     //pickup sheet
