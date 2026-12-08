@@ -54,7 +54,7 @@ public class SwordAttack : IAttack
             return new Rectangle(
                 x,
                 (int)Owner.Position.Y + 40,
-                24,
+                34,
                 16);
         }
     }
