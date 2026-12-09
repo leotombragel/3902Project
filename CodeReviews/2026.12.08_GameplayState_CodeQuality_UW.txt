@@ -1,0 +1,14 @@
+Author: Uthman Wood
+Date: Dec. 9, 2026
+Sprint 5
+CS file: State/GameplayState.cs
+CS authors: all team members
+Comments:
+- This class is responsible for handling all the processes of the level. As such, it has many private fields.
+- The class contains several lists of interfaces for classes which can have multiple active instances at once, which loosens its coupling.
+- The class is one of our longest, 367 lines of code at the time of writing. Many of these are due to helpers, which could be moved to dedicated classes. There are also several unused methods that can be removed.
+- The class directly handles some specific situations that it should not know about, like bombs breaking blocks and the player interacting with pipes.
+- Because resetting the game clears all of the original data, this class uses a hacky solution to carry the player's respawn point (if they have one) into the new level after a game over.
+
+Hypothetical changes:
+- Make the class store data that is restored after reset (like the player's spawn position) in a dedicated data structure so that more information can be easily restored if needed.

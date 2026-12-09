@@ -1,0 +1,10 @@
+Reviewer: Spencer Talarzyk
+Date of Review: 12/09/2026
+Sprint: 5
+File: CheckpointTile.cs
+File Author: Uthman Wood
+Time Taken: 5 minutes
+
+- Code is easy to understand
+- Checkpoint is activated when in range of the old man
+- Checkpoint turns green
