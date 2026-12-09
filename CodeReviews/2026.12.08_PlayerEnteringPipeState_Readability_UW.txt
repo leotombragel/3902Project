@@ -1,0 +1,13 @@
+Author: Uthman Wood
+Date: Dec. 8, 2026
+Sprint 5
+CS file: Entity/State/Player States/PlayerEnteringPipeState.cs
+CS file author: Collin White
+Number of minutes taken: 15
+Comments:
+- This class inherits from StateBase, but overrides its empty Enter and Exit methods, so IState could be directly implemented instead. However, the impact this has on readability is very small.
+- The class places some of its operations into private helpers, which is good.
+- There are some rather complicated operations performed in this class without any comments explaining them, particularly to center the player over the pipe. The variable names are descriptive, but adding a few comments would help me understand this class's purpose more quickly.
+- The methods have a good flow and make use of different conditional statements. No part of the class is excessively nested.
+- The constructor and Update do a lot of things and could be made more readable by creating more helpers.
+- The class uses a static constant in Tile to define its own constant TravelSpeed. If a public constant for the player's sprite dimensions was created in Player, the same could be done for PlayerSpriteHeight and PlayerSpriteWidth, but this would increase coupling.
