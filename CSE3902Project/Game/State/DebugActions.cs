@@ -35,11 +35,11 @@ public class DebugActions
 
     public IReadOnlyList<DebugOption> Options { get; }
 
-    private IReadOnlyList<DebugOption> BuildOptions()
+    private List<DebugOption> BuildOptions()
     {
         var gs = _gameplayState;
 
-        return
+        List<DebugOption> list =
         [
             // Status
             new DebugReadoutOption("Status",
@@ -72,6 +72,9 @@ public class DebugActions
                 () => _gameplayState.CurrentPlayer.Rupees.ToString(),
                 () => _gameplayState.CurrentPlayer.Rupees--,
                 () => _gameplayState.CurrentPlayer.Rupees++),
+            
+            new DebugToggleOption("Items", "Lose Item on Hit", () => _gameplayState.CurrentPlayer.LoseItemOnHit,
+                val => _gameplayState.CurrentPlayer.LoseItemOnHit = val),
             new DebugStepperOption("Items", "Selected Item",
                 () => EquippableItems[_itemIndex].ToString(),
                 () => _itemIndex = WrapIndex(_itemIndex - 1, EquippableItems.Length),
@@ -88,15 +91,23 @@ public class DebugActions
             new DebugActionOption("Enemies", "Clear All Enemies", gs.ClearEnemies),
 
             // Teleport
+            new DebugToggleOption("Warp", "Black Background", () => gs.IsInBlackBackground, val => gs.SetBlackBackground(val)),
             new DebugActionOption("Warp", "Teleport to Spawn/Checkpoint", TeleportToSpawn, true),
-            new DebugActionOption("Warp", "Warp Pipe 1 (Underground)", () => WarpToPipe(0), true),
-            new DebugActionOption("Warp", "Warp Pipe 2 (Overworld)", () => WarpToPipe(1), true),
 
             // Game State
             new DebugActionOption("Game State", "Reset Level", () => gs.ResetGame(false), true),
             new DebugActionOption("Game State", "Trigger Victory", TriggerVictory, true),
             new DebugActionOption("Game State", "Trigger Game Over", TriggerGameOver, true)
         ];
+
+        foreach (var pipeEntrance in gs.CurrentStage?.PipeEntrances ?? [])
+        {
+            list.Add(new DebugActionOption("Warp",
+                $"Warp to Pipe ({pipeEntrance.Position.X}, {pipeEntrance.Position.Y})",
+                () => WarpToPipe(gs.CurrentStage.PipeEntrances.IndexOf(pipeEntrance)), true));
+        }
+
+        return list;
     }
 
     private static int WrapIndex(int index, int length)
@@ -130,7 +141,6 @@ public class DebugActions
 
         var entrance = stage.PipeEntrances[pipeIndex];
         _gameplayState.CurrentPlayer.Movement.TeleportTo(stage.GetPipeExitPosition(entrance));
-        _gameplayState.SetBlackBackground(pipeIndex == 0);
     }
 
     private void TriggerVictory()

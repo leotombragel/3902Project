@@ -47,6 +47,7 @@ public class Player : IStatefulEntity, IAnimatable, ICombatActor, IUsesItems
     public int Rupees { get; set; }
     public bool FinishedLevel { get; set; }
     public bool IsInvincible { get; set; }
+    public bool LoseItemOnHit { get; set; } = true;
 
     // Animation data
     public Sprite Sprite { get; set; }
@@ -137,12 +138,10 @@ public class Player : IStatefulEntity, IAnimatable, ICombatActor, IUsesItems
 
         Sound.PlayPlayerHitSfx();
         Health -= 1;
-        if (CurrentItem is not null) CurrentItem = null;
+        if (CurrentItem is not null && LoseItemOnHit) CurrentItem = null;
 
         CancelBow();
-
-        Console.WriteLine($"Player took damage. Source: {damageInfo.Source}");
-        Console.WriteLine($"Player health: {Health}");
+        
         _bodyHurtbox.IsEnabled = false;
 
         if (Health <= 0)

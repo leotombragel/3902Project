@@ -43,7 +43,7 @@ public class GameplayState : IGameState
 
     private List<IController> _controllers;
     private Hud.Hud _hud;
-    private bool _isInBlackBackground;
+    internal bool IsInBlackBackground;
     private List<IItem> _items = new();
 
     // Standalone stage elements
@@ -147,9 +147,9 @@ public class GameplayState : IGameState
     public void Draw(GameTime gameTime, SpriteBatch spriteBatch)
     {
         //background stays still on the screen
-        if (_isInBlackBackground) _graphicsDevice.Clear(Color.Black);
+        if (IsInBlackBackground) _graphicsDevice.Clear(Color.Black);
         spriteBatch.Begin();
-        if (!_isInBlackBackground) _background.Draw(spriteBatch);
+        if (!IsInBlackBackground) _background.Draw(spriteBatch);
         spriteBatch.End();
 
         //everything in the stage gets moved by the camera
@@ -195,7 +195,7 @@ public class GameplayState : IGameState
 
         var playerSpawnPosition = CurrentStage?.GetPlayerSpawnPosition();
        
-        _isInBlackBackground = false;
+        IsInBlackBackground = false;
         var keyboardController = new KeyboardController();
         var mouseController = new MouseController();
 
@@ -244,16 +244,16 @@ public class GameplayState : IGameState
         keyboardController.RegisterPressCommand(Keys.M, new ToggleMusicCommand(_backgroundMusic));
         keyboardController.RegisterCommand(Keys.S,
             new EnterPipeCommand(CurrentPlayer, CurrentStage, PipeDirection.Down,
-                isBlack => _isInBlackBackground = isBlack));
+                isBlack => IsInBlackBackground = isBlack));
         keyboardController.RegisterCommand(Keys.A,
             new EnterPipeCommand(CurrentPlayer, CurrentStage, PipeDirection.Left,
-                isBlack => _isInBlackBackground = isBlack));
+                isBlack => IsInBlackBackground = isBlack));
         keyboardController.RegisterCommand(Keys.D,
             new EnterPipeCommand(CurrentPlayer, CurrentStage, PipeDirection.Right,
-                isBlack => _isInBlackBackground = isBlack));
+                isBlack => IsInBlackBackground = isBlack));
         keyboardController.RegisterCommand(Keys.W,
             new EnterPipeCommand(CurrentPlayer, CurrentStage, PipeDirection.Up,
-                isBlack => _isInBlackBackground = isBlack));
+                isBlack => IsInBlackBackground = isBlack));
 
         var boomerangCommand =
             new PlayerThrowBoomerangCommand(CurrentPlayer, projectile => _projectiles.Add(projectile));
@@ -340,7 +340,7 @@ public class GameplayState : IGameState
 
     internal void SetBlackBackground(bool isBlack)
     {
-        _isInBlackBackground = isBlack;
+        IsInBlackBackground = isBlack;
     }
 
     internal void ClearEnemies()

@@ -6,7 +6,6 @@ using CSE3902Project.Game.Debug;
 using CSE3902Project.Game.Input;
 using Gum.DataTypes;
 using Gum.Forms.Controls;
-using Gum.Forms.DefaultVisuals.V3;
 using Gum.Wireframe;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -17,15 +16,16 @@ namespace CSE3902Project.Game.State;
 
 public class DebugMenuState : IGameState
 {
-    private readonly DebugActions _debugActions;
     private readonly GameplayState _gameplayState;
     private readonly KeyboardController _keyboardController = new();
-    private readonly List<Action> _refreshCallbacks = new();
+    private readonly List<Action> _refreshCallbacks = [];
     private readonly StateManager _stateManager;
 
     private RectangleRuntime _backdrop;
+    private DebugActions _debugActions;
     private bool _isRefreshing;
     private StackPanel _rootPanel;
+    private readonly int _viewportHeight;
 
     public DebugMenuState(
         DebugActions debugActions,
@@ -36,17 +36,19 @@ public class DebugMenuState : IGameState
         _debugActions = debugActions;
         _stateManager = stateManager;
         _gameplayState = gameplayState;
+        _viewportHeight = graphicsDevice.Viewport.Height;
 
         var closeCommand = new MenuActionCommand(CloseMenu);
         _keyboardController.RegisterPressCommand(Keys.Escape, closeCommand);
         _keyboardController.RegisterPressCommand(Keys.OemTilde, closeCommand);
-
-        SetupUi(graphicsDevice.Viewport.Height);
     }
 
     public void Enter()
     {
         _keyboardController.SyncState();
+        _debugActions = new DebugActions(_stateManager, _gameplayState);
+        _refreshCallbacks.Clear();
+        SetupUi(_viewportHeight);
         RefreshAll();
         _backdrop.AddToRoot();
         _rootPanel.AddToRoot();
