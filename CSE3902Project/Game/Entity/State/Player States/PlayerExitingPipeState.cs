@@ -83,7 +83,7 @@ public sealed class PlayerExitingPipeState : StateBase
                 ? 1f
                 : Math.Min(_elapsedSeconds * TravelSpeed / centeringDistance, 1f);
             var easedProgress = progress * progress * (3f - 2f * progress);
-            _player.Position = Vector2.Lerp(_startPosition, _centerPosition, easedProgress);
+            _player.Position = Vector2.Lerp(_startPosition, _centerPosition, easedProgress - 1);
 
             if (progress < 1f) return;
 
@@ -94,7 +94,7 @@ public sealed class PlayerExitingPipeState : StateBase
 
         _elapsedSeconds += (float)gameTime.ElapsedGameTime.TotalSeconds;
         var exitProgress = Math.Min(_elapsedSeconds / PipeExitDuration, 1f);
-        _player.Position = Vector2.Lerp(_centerPosition, _pipeExitPosition, exitProgress);
+        _player.Position = Vector2.Lerp(_centerPosition, _pipeExitPosition, exitProgress - 1);
 
         if (exitProgress < 1f) return;
 

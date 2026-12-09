@@ -133,6 +133,19 @@
 /processorParam:Version=3.8.5.1
 /build:images/MarioTiles.png
 
+#begin images/old_man.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/processorParam:Version=3.8.5.1
+/build:images/old_man.png
+
 #begin images/pickups.png
 /importer:TextureImporter
 /processor:TextureProcessor
@@ -211,19 +224,6 @@
 /processorParam:Version=3.8.5.1
 /build:images/torch.png
 
-#begin images/old_man.png
-/importer:TextureImporter
-/processor:TextureProcessor
-/processorParam:ColorKeyColor=255,0,255,255
-/processorParam:ColorKeyEnabled=True
-/processorParam:GenerateMipmaps=False
-/processorParam:PremultiplyAlpha=True
-/processorParam:ResizeToPowerOfTwo=False
-/processorParam:MakeSquare=False
-/processorParam:TextureFormat=Color
-/processorParam:Version=3.8.5.1
-/build:images/old_man.png
-
 #begin music/zOverworld.mp3
 /importer:Mp3Importer
 /processor:SongProcessor
@@ -231,12 +231,26 @@
 /processorParam:Version=3.8.5.1
 /build:music/zOverworld.mp3
 
+#begin music/zUnderground.mp3
+/importer:Mp3Importer
+/processor:SongProcessor
+/processorParam:Quality=Best
+/processorParam:Version=3.8.5.1
+/build:music/zUnderground.mp3
+
 #begin sound effects/blockBreaking.wav
 /importer:WavImporter
 /processor:SoundEffectProcessor
 /processorParam:Quality=Best
 /processorParam:Version=3.8.5.1
 /build:sound effects/blockBreaking.wav
+
+#begin sound effects/bowHit.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/processorParam:Version=3.8.5.1
+/build:sound effects/bowHit.ogg
 
 #begin sound effects/bowShot.mp3
 /importer:Mp3Importer
@@ -322,9 +336,3 @@
 /processorParam:Version=3.8.5.1
 /build:sound effects/triforce.mp3
 
-#begin sound effects/bowHit.ogg
-/importer:OggImporter
-/processor:SoundEffectProcessor
-/processorParam:Quality=Best
-/processorParam:Version=3.8.5.1
-/build:sound effects/bowHit.ogg
