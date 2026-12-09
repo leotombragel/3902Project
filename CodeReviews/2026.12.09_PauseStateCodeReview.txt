@@ -1,0 +1,10 @@
+Reviewer: Spencer Talarzyk
+Date of Review: 12/09/2026
+Sprint: 5
+File: PauseState.cs
+File Author: Jordan Boogaard
+Time Taken: 5 minutes
+
+- Code is easy to understand
+- Uses ESC to enter/exit the pause menu, and Q to quit when on the pause menu.
+- Buttons are also displayed to quit or exit from the pause menu.
