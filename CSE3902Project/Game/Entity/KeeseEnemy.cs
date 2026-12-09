@@ -145,8 +145,8 @@ public class KeeseEnemy : StatefulEntityBase, IEnemy
 
 
         float angle = MathF.Atan2(yDisplacement, xDisplacement);
-        Velocity = Velocity with { X = (int)MathF.Round(MathF.Cos(angle) * 3) };
-        Velocity = Velocity with { Y = (int)MathF.Round(MathF.Sin(angle) * 3) };
+        Velocity = Velocity with { X = (int)MathF.Round(MathF.Cos(angle) * 2) };
+        Velocity = Velocity with { Y = (int)MathF.Round(MathF.Sin(angle) * 2) };
     }
 
     public bool isInPlayerRange()
@@ -155,7 +155,7 @@ public class KeeseEnemy : StatefulEntityBase, IEnemy
         float xDisplacement = playerPos.X + 16 - Position.X;
         float yDisplacement = playerPos.Y + 32 - Position.Y;
         float totalDisplacement = MathF.Sqrt(xDisplacement * xDisplacement + yDisplacement * yDisplacement);
-        if (totalDisplacement < 200)
+        if (totalDisplacement < 100)
             return true;
         else
             return false;

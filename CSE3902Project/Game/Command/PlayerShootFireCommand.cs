@@ -1,8 +1,9 @@
-using System;
+using CSE3902Project.Game.Audio;
 using CSE3902Project.Game.Entity;
 using CSE3902Project.Game.Entity.State.Player_States;
 using CSE3902Project.Game.Graphics;
 using CSE3902Project.Game.Items;
+using System;
 
 namespace CSE3902Project.Game.Command;
 
@@ -10,6 +11,7 @@ public class PlayerShootFireCommand : IUseItemCommand
 {
     private readonly Player _player;
     private readonly Action<IProjectile> _spawnProjectile;
+    public SoundEffectFactory Sound = SoundEffectFactory.Instance;
 
     public PlayerShootFireCommand(Player player, Action<IProjectile> spawnProjectile)
     {
@@ -21,6 +23,7 @@ public class PlayerShootFireCommand : IUseItemCommand
     {
         if (_player.CurrentState is PlayerThrowState) return;
 
+        Sound.PlayUseTorchSfx();
         _player.ChangeState(new PlayerThrowState(_player));
         _spawnProjectile(new FireProjectile(
             (int)_player.Position.X,

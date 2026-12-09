@@ -30,6 +30,14 @@ public class SoundEffectFactory
     private SoundEffect _swordAttack;
     private SoundEffect _triforce;
 
+    private SoundEffect _gainHealth;
+    private SoundEffect _collectItem;
+    private SoundEffect _throwItem;
+    private SoundEffect _getCheckpoint;
+    private SoundEffect _useTorch;
+
+    private SoundEffect _wizzrobeTeleport;
+
 
     public void LoadAllContent(ContentManager content)
     {
@@ -47,6 +55,12 @@ public class SoundEffectFactory
         _swordAttack = content.Load<SoundEffect>("sound effects/swordAttack");
         _triforce = content.Load<SoundEffect>("sound effects/triforce");
         _bowHit = content.Load<SoundEffect>("sound effects/bowHit");
+        _gainHealth = content.Load<SoundEffect>("sound effects/gainHealth");
+        _collectItem = content.Load<SoundEffect>("sound effects/collectItem");
+        _throwItem = content.Load<SoundEffect>("sound effects/throwItem");
+        _getCheckpoint = content.Load<SoundEffect>("sound effects/getCheckpoint");
+        _useTorch = content.Load<SoundEffect>("sound effects/useTorch");
+        _wizzrobeTeleport = content.Load<SoundEffect>("sound effects/wizzrobeTeleport");
     }
 
 
@@ -118,5 +132,35 @@ public class SoundEffectFactory
     public void PlayBowHitSfx()
     {
         _bowHit.Play(0.5f, 0.0f, 0.0f);
+    }
+
+    public void PlayGainHealthSfx()
+    {
+        _gainHealth.Play(0.5f, 0.0f, 0.0f);
+    }
+
+    public void PlayCollectItemSfx()
+    {
+        _collectItem.Play(0.5f, 0.0f, 0.0f);
+    }
+
+    public void PlayThrowItemSfx()
+    {
+        _throwItem.Play(0.5f, 0.0f, 0.0f);
+    }
+
+    public void PlayGetCheckpointSfx()
+    {
+        _getCheckpoint.Play(0.5f, 0.0f, 0.0f);
+    }
+
+    public void PlayUseTorchSfx()
+    {
+        _useTorch.Play(0.5f, 0.0f, 0.0f);
+    }
+
+    public void PlayWizzrobeTeleportSfx()
+    {
+        _wizzrobeTeleport.Play(0.5f, 0.0f, 0.0f);
     }
 }

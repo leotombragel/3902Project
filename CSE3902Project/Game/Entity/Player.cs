@@ -183,6 +183,7 @@ public class Player : IStatefulEntity, IAnimatable, ICombatActor, IUsesItems
             //special cases for item interactions
             //need to use bow or arrow item. for now, both give bow item
             case ArrowItem:
+                Sound.PlayCollectItemSfx();
                 CurrentItem = new BowItem(item.Position);
                 return;
             case RupeeItem:
@@ -190,6 +191,7 @@ public class Player : IStatefulEntity, IAnimatable, ICombatActor, IUsesItems
                 Rupees += 1;
                 return;
             case HeartItem:
+                Sound.PlayGainHealthSfx();
                 Health += 1;
                 return;
             case KeyItem:
@@ -199,6 +201,7 @@ public class Player : IStatefulEntity, IAnimatable, ICombatActor, IUsesItems
                 ChangeState(new PlayerTriforceState(this));
                 return;
             default:
+                Sound.PlayCollectItemSfx();
                 //item is bomb, boomerang or fire
                 CurrentItem = item;
                 break;

@@ -128,6 +128,7 @@ public class GameplayState : IGameState
         _damageSources.RemoveAll(damageSource => damageSource.IsFinished);
     }
 
+
     public void Draw(GameTime gameTime, SpriteBatch spriteBatch)
     {
         //background stays still on the screen
@@ -175,10 +176,11 @@ public class GameplayState : IGameState
 
     public void ResetGame(bool restoreCheckpoint)
     {
-        var playerSpawnPosition = CurrentStage?.GetPlayerSpawnPosition();
-
-        _isInBlackBackground = false;
         _backgroundMusic.PlayOverworldMusic();
+
+        var playerSpawnPosition = CurrentStage?.GetPlayerSpawnPosition();
+       
+        _isInBlackBackground = false;
         var keyboardController = new KeyboardController();
         var mouseController = new MouseController();
 

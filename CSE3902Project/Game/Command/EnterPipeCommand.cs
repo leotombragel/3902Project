@@ -16,6 +16,8 @@ public sealed class EnterPipeCommand : ICommand
 
     public SoundEffectFactory Sound = SoundEffectFactory.Instance;
 
+    public MusicFactory Music = MusicFactory.Instance;
+
     public EnterPipeCommand(Player player, Stage stage, PipeDirection inputDirection, Action<bool> setBlackBackground)
     {
         ArgumentNullException.ThrowIfNull(player);
@@ -46,8 +48,16 @@ public sealed class EnterPipeCommand : ICommand
 
         _player.ChangeState(new PlayerEnteringPipeState(_player, entrance.Bounds, _inputDirection, () =>
         {
-            if (pipeIndex == 0) _setBlackBackground(true);
-            else if (pipeIndex == 1) _setBlackBackground(false);
+            if (pipeIndex == 0)
+            {
+                _setBlackBackground(true);
+                Music.PlayUndergroundMusic();
+            }
+            else if (pipeIndex == 1)
+            {
+                _setBlackBackground(false);
+                Music.PlayOverworldMusic();
+            }
             _player.Movement.TeleportTo(exitPosition);
 
             if (entrance.Signature.HasExitAnimation)

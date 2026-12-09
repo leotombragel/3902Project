@@ -14,16 +14,27 @@ public class MusicFactory
 
 
     public Song _overworld;
+    public Song _underground;
     public void LoadAllMusic(ContentManager content)
     {
-        _overworld = content.Load<Song>("music/zOverworld");      
+        _overworld = content.Load<Song>("music/zOverworld");
+        _underground = content.Load<Song>("music/zUnderground");
     }
 
     public void PlayOverworldMusic()
     {
+        StopMusic();
         MediaPlayer.IsRepeating = true;
         MediaPlayer.Volume = 1f;
         MediaPlayer.Play(_overworld);
+    }
+
+    public void PlayUndergroundMusic()
+    {
+        StopMusic();
+        MediaPlayer.IsRepeating = true;
+        MediaPlayer.Volume = 1f;
+        MediaPlayer.Play(_underground);
     }
 
     public void ToggleMusic()

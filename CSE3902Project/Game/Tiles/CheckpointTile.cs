@@ -1,3 +1,4 @@
+using CSE3902Project.Game.Audio;
 using CSE3902Project.Game.Collision;
 using CSE3902Project.Game.Graphics;
 using Microsoft.Xna.Framework;
@@ -7,6 +8,8 @@ namespace CSE3902Project.Game.Tiles;
 public class CheckpointTile : Tile
 {
     public bool IsActivated;
+
+    public SoundEffectFactory Sound = SoundEffectFactory.Instance;
 
     public CheckpointTile(Vector2 position)
         : base(TileType.Checkpoint, TileSpriteFactory.Instance.CreateCheckpointRedSprite(), position)
@@ -21,6 +24,7 @@ public class CheckpointTile : Tile
         IsCollisionEnabled = false;
         IsActivated = true;
 
+        Sound.PlayGetCheckpointSfx();
         ChangeSprite(TileSpriteFactory.Instance.CreateCheckpointGreenSprite());
     }
 }
