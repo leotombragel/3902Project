@@ -40,7 +40,9 @@ public class WizzrobeEnemy : StatefulEntityBase, IEnemy
     private int FireballBuffer; //timer to allow him to become visible AND THEN throw fireball
     private bool fireballThrown;
     public List<IProjectile> _projectiles;
-    
+
+    public SoundEffectFactory Sound = SoundEffectFactory.Instance;
+
     public WizzrobeEnemy(Player player, List<IProjectile> projectiles)
     {
         Sprite = SpriteFactory.Instance.CreateWizzrobeSprite();
@@ -147,7 +149,8 @@ public class WizzrobeEnemy : StatefulEntityBase, IEnemy
                     Position = new Vector2(_player.Position.X + 200, _player.Position.Y + 24);
                     IsFacingLeft = true;
                 }
-            } 
+            Sound.PlayWizzrobeTeleportSfx();
+            }
 
         _collision.CheckForValidPosition(this);
     }

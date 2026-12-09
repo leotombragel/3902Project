@@ -259,6 +259,13 @@
 /processorParam:Version=3.8.5.1
 /build:sound effects/bowShot.mp3
 
+#begin sound effects/collectItem.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/processorParam:Version=3.8.5.1
+/build:sound effects/collectItem.wav
+
 #begin sound effects/collectRupee.wav
 /importer:WavImporter
 /processor:SoundEffectProcessor
@@ -286,6 +293,20 @@
 /processorParam:Quality=Best
 /processorParam:Version=3.8.5.1
 /build:sound effects/fireball.wav
+
+#begin sound effects/gainHealth.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/processorParam:Version=3.8.5.1
+/build:sound effects/gainHealth.wav
+
+#begin sound effects/getCheckpoint.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/processorParam:Version=3.8.5.1
+/build:sound effects/getCheckpoint.wav
 
 #begin sound effects/jump.wav
 /importer:WavImporter
@@ -329,10 +350,31 @@
 /processorParam:Version=3.8.5.1
 /build:sound effects/swordAttack.wav
 
+#begin sound effects/throwItem.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/processorParam:Version=3.8.5.1
+/build:sound effects/throwItem.wav
+
 #begin sound effects/triforce.mp3
 /importer:Mp3Importer
 /processor:SoundEffectProcessor
 /processorParam:Quality=Best
 /processorParam:Version=3.8.5.1
 /build:sound effects/triforce.mp3
+
+#begin sound effects/useTorch.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/processorParam:Version=3.8.5.1
+/build:sound effects/useTorch.wav
+
+#begin sound effects/wizzrobeTeleport.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/processorParam:Version=3.8.5.1
+/build:sound effects/wizzrobeTeleport.wav
 
