@@ -1,0 +1,18 @@
+StageLoader.cs Code Review
+
+Reviewer: Jordan Boogaard
+Date of Review: 12/08/2026
+Sprint: 5
+File: StageLoader.cs
+File Author: Collin White
+Time Taken: 12 minutes
+
+Code Quality Comments:
+- Pulling the CSV reading out of Stage into its own class is a good split. Stage now only has to use the level, not read it
+- Bad level files fail at load time with the row and column of the problem, which makes mistakes in the spreadsheet much easier to find
+- LoadStageCellToken() is over 90 lines of one if after another and takes six parameters including a ref. The camera marker block and the pipe block could be their own methods like BuildCameraBounds() already is
+- The lists are stored as fields and never cleared, so calling Load() twice on the same StageLoader would double every tile and enemy. It works today because a new one is made each time, but nothing says that is required
+- StageLoadData has 12 values in a row and several are the same kind of list, so it would be easy to pass them in the wrong order
+
+Hypothetical change:
+Add a new enemy type. This is not as easy as it should be. It needs changes in StageCellType, StageCellMap, IsEnemy() here and CreateEnemy() in GameplayState.

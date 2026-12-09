@@ -1,0 +1,15 @@
+DebugMenuState.cs Code Review
+
+Reviewer: Jordan Boogaard
+Date of Review: 12/08/2026
+Sprint: 5
+File: DebugMenuState.cs
+File Author: Uthman Wood
+Time Taken: 10 minutes
+
+Readability Comments:
+- Enter(), Exit(), Update() and CloseMenu() are short and clearly named, so it is easy to see how the menu opens and closes
+- The menu is built from the list of options in DebugActions, so this file only has to care about how each kind of option looks
+- AddOptionControl() is about 100 lines with all four option types in one switch. A method for each one would be much easier to read
+- _isRefreshing and the SyncControllers() call in CloseMenu() are important but have no comment saying why they are there, and I had to stop and work it out
+- There are a lot of magic numbers for sizes. Only panelWidth and innerWidth are named, and "innerWidth - 24" is written twice
