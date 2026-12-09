@@ -21,7 +21,7 @@ public class PlayerAttackCommand : ICommand
 
     public void Execute()
     {
-        if (_player.CurrentState is PlayerStabState)
+        if (_player.CurrentState is PlayerStabState || !_player.AcceptsStateChanges)
         {
             return;
         }
