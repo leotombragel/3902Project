@@ -6,7 +6,7 @@ using Microsoft.Xna.Framework.Graphics;
 namespace CSE3902Project.Game.Hud;
 
 /// Rupee picture and how many the player has, in the top right.
-public class RupeeCounter
+public class RupeeCounter : IHudElement
 {
     private readonly Player _player;
     private readonly Vector2 _position;
@@ -17,6 +17,11 @@ public class RupeeCounter
         _player = player;
         _position = position;
         _rupee = HudSpriteFactory.Instance.CreateRupee();
+    }
+
+    //nothing to update, the rupee count is read from the player when drawn
+    public void Update(GameTime gameTime)
+    {
     }
 
     public void Draw(SpriteBatch spriteBatch)

@@ -30,7 +30,6 @@ public class GameplayState : IGameState
     private readonly List<IEnemy> _enemies = new();
     private readonly Game1 _game;
     private readonly GraphicsDevice _graphicsDevice;
-    private readonly string _levelFileName;
 
     // Other
     private readonly PauseState _pauseState;
@@ -50,16 +49,32 @@ public class GameplayState : IGameState
     // Standalone stage elements
     private PlayerStatusChecker _playerStatusChecker;
 
-    public GameplayState(GraphicsDevice graphics, StateManager stateManager, Game1 game, string levelFileName)
+    public GameplayState(GraphicsDevice graphics, StateManager stateManager, Game1 game, StageInfo stage)
     {
         _stateManager = stateManager;
         _graphicsDevice = graphics;
         _game = game;
-        _levelFileName = levelFileName;
+        SelectedStage = stage;
 
         _collisionSystem = new CollisionSystem(graphics);
-        _pauseState = new PauseState(graphics, stateManager, game);
+        _pauseState = new PauseState(graphics, stateManager, game, this);
         _debugMenuState = new DebugMenuState(new DebugActions(stateManager, this), stateManager, this, graphics);
+        ResetGame(false);
+    }
+
+    //puts the title screen on top (Game1 does this at the start, and Main Menu does it later)
+    public void ShowTitleScreen()
+    {
+        _stateManager.Push(new TitleState(_graphicsDevice, _stateManager, _game, this));
+    }
+
+    //which stage is being played
+    public StageInfo SelectedStage { get; private set; }
+
+    //switch to a stage and start it from the beginning
+    public void LoadStage(StageInfo stage)
+    {
+        SelectedStage = stage;
         ResetGame(false);
     }
 
@@ -186,7 +201,7 @@ public class GameplayState : IGameState
 
         var viewport = _graphicsDevice.Viewport;
         _background = new Background(viewport.Width, viewport.Height);
-        CurrentStage = new Stage(viewport.Height, _levelFileName);
+        CurrentStage = new Stage(viewport.Height, SelectedStage.FileName);
         _items = new List<IItem>();
 
         CurrentPlayer = new Player();
@@ -268,7 +283,7 @@ public class GameplayState : IGameState
 
         _controllers = [keyboardController, mouseController];
 
-        _playerStatusChecker = new PlayerStatusChecker(CurrentPlayer, _stateManager, this, _graphicsDevice);
+        _playerStatusChecker = new PlayerStatusChecker(CurrentPlayer, _stateManager, this, _graphicsDevice, _game);
     }
 
     private IEnemy CreateEnemy(EnemySpawn spawn)

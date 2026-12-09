@@ -1,6 +1,8 @@
 using CSE3902Project.Game.Audio;
 using CSE3902Project.Game.Graphics;
+using CSE3902Project.Game.Menu;
 using CSE3902Project.Game.State;
+using CSE3902Project.Game.Tiles;
 using Gum;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -43,11 +45,14 @@ public class Game1 : Microsoft.Xna.Framework.Game
         SoundEffectFactory.Instance.LoadAllContent(Content);
 
         _stateManager = new StateManager();
-        _stateManager.Push(new GameplayState(GraphicsDevice, _stateManager, this, "1-2LevelExcel.csv"));
+        var gameplayState = new GameplayState(GraphicsDevice, _stateManager, this, StageInfo.Stage11);
+        _stateManager.Push(gameplayState);
+        gameplayState.ShowTitleScreen();
     }
 
     protected override void Update(GameTime gameTime)
     {
+        MenuInput.Update();
         _stateManager.Update(gameTime);
         GumService.Default.Update(gameTime);
 

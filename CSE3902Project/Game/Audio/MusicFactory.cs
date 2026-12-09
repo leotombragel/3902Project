@@ -37,6 +37,9 @@ public class MusicFactory
         MediaPlayer.Play(_underground);
     }
 
+    //true while the music is turned off with the M key or the options screen
+    public bool IsMuted => MediaPlayer.Volume == 0.0f;
+
     public void ToggleMusic()
     {
         if(MediaPlayer.Volume == 0.0f)

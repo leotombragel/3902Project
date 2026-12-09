@@ -21,6 +21,30 @@
 /processorParam:Version=3.8.5.1
 /build:fonts/game.spritefont
 
+#begin fonts/hylia_title.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/processorParam:PremultiplyAlpha=True
+/processorParam:TextureFormat=Color
+/processorParam:Version=3.8.5.1
+/build:fonts/hylia_title.spritefont
+
+#begin fonts/hylia_menu.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/processorParam:PremultiplyAlpha=True
+/processorParam:TextureFormat=Color
+/processorParam:Version=3.8.5.1
+/build:fonts/hylia_menu.spritefont
+
+#begin fonts/hylia_small.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/processorParam:PremultiplyAlpha=True
+/processorParam:TextureFormat=Color
+/processorParam:Version=3.8.5.1
+/build:fonts/hylia_small.spritefont
+
 #begin fonts/HyliaSerifBeta-Regular.otf
 /importer:FontImporter
 /processor:FontDescriptionProcessor

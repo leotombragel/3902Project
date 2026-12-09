@@ -7,7 +7,7 @@ using Microsoft.Xna.Framework.Graphics;
 namespace CSE3902Project.Game.Hud;
 
 /// Row of hearts in the top left. Red hearts are the health left, gray hearts are the health lost.
-public class HeartsDisplay
+public class HeartsDisplay : IHudElement
 {
     private const int MinimumHearts = 3;
     private const int Gap = 4;
@@ -23,6 +23,11 @@ public class HeartsDisplay
         _position = position;
         _fullHeart = HudSpriteFactory.Instance.CreateHeart();
         _emptyHeart = HudSpriteFactory.Instance.CreateEmptyHeart();
+    }
+
+    //nothing to update, the hearts are read from the player when drawn
+    public void Update(GameTime gameTime)
+    {
     }
 
     public void Draw(SpriteBatch spriteBatch)

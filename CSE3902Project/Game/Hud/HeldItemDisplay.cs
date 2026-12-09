@@ -7,7 +7,7 @@ using Microsoft.Xna.Framework.Graphics;
 namespace CSE3902Project.Game.Hud;
 
 /// Box that shows the item Link is holding. The box is empty when Link has nothing.
-public class HeldItemDisplay
+public class HeldItemDisplay : IHudElement
 {
     private const int BoxSize = 52;
     private readonly Rectangle _box;

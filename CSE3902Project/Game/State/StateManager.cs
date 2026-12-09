@@ -38,6 +38,12 @@ public class StateManager
         return _activeStates.Pop();
     }
 
+    //closes every screen sitting on top of the bottom one (the gameplay)
+    public void CloseAllScreens()
+    {
+        while (_activeStates.Count > 1) Pop();
+    }
+
     public void Update(GameTime gameTime)
     {
         // Only the top state is updated, the others may be visible but frozen.
