@@ -23,7 +23,9 @@ public class KeeseEnemy : StatefulEntityBase, IEnemy
     private readonly AnimationController _animationController;
     private int deadAnimationBuffer;
 
-    public KeeseEnemy(int GroundHeight)
+    private Player _player;
+
+    public KeeseEnemy(Player player, int GroundHeight)
     {
         Sprite = SpriteFactory.Instance.CreateKeeseSprite();
         var spriteHeight = Sprite.SourceRectangle?.Height ?? 32;
@@ -39,10 +41,11 @@ public class KeeseEnemy : StatefulEntityBase, IEnemy
         _animationController = new AnimationController(this, new KeeseAnimationFactory());
         CurrentState = new KeeseFlyingState(this);
         _bodyHurtbox = new BodyHurtbox(this, new Point(0, 0), new Point(32, 26));
+        _player = player;
     }
 
-    public KeeseEnemy(int groundHeight, Vector2 spawnPosition)
-        : this(groundHeight)
+    public KeeseEnemy(Player player, int groundHeight, Vector2 spawnPosition)
+        : this(player, groundHeight)
     {
         StartingPosY = (int)spawnPosition.Y;
         StartingPosX = (int)spawnPosition.X;
@@ -89,8 +92,15 @@ public class KeeseEnemy : StatefulEntityBase, IEnemy
             Animation?.Update(gameTime);
             CurrentState.Update(gameTime);
 
-            IsGoingUp = MoveVertical(IsGoingUp);
-            IsFacingLeft = MoveHorizontal(IsFacingLeft);
+            if (!isInPlayerRange())
+            {
+                IsGoingUp = MoveVertical(IsGoingUp);
+                IsFacingLeft = MoveHorizontal(IsFacingLeft);
+            }
+            else
+            {
+                ChasePlayer();
+            }
 
             UpdatePosition();
         }
@@ -125,6 +135,30 @@ public class KeeseEnemy : StatefulEntityBase, IEnemy
     private void UpdatePosition()
     {
         Position += Velocity;
+    }
+
+    private void ChasePlayer()
+    {
+        Vector2 playerPos = _player.Position;
+        float xDisplacement = playerPos.X + 16 - Position.X;
+        float yDisplacement = playerPos.Y + 32 - Position.Y;
+
+
+        float angle = MathF.Atan2(yDisplacement, xDisplacement);
+        Velocity = Velocity with { X = (int)MathF.Round(MathF.Cos(angle) * 3) };
+        Velocity = Velocity with { Y = (int)MathF.Round(MathF.Sin(angle) * 3) };
+    }
+
+    public bool isInPlayerRange()
+    {
+        Vector2 playerPos = _player.Position;
+        float xDisplacement = playerPos.X + 16 - Position.X;
+        float yDisplacement = playerPos.Y + 32 - Position.Y;
+        float totalDisplacement = MathF.Sqrt(xDisplacement * xDisplacement + yDisplacement * yDisplacement);
+        if (totalDisplacement < 200)
+            return true;
+        else
+            return false;
     }
 
     public bool MoveVertical(bool IsGoingUp)

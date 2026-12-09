@@ -274,7 +274,7 @@ public class GameplayState : IGameState
         return spawn.Type switch
         {
             StageCellType.Aquamentus => new AquamentusEnemy(CurrentPlayer, _projectiles, spawn.Position),
-            StageCellType.Keese => new KeeseEnemy(CurrentStage.GroundY, spawn.Position),
+            StageCellType.Keese => new KeeseEnemy(CurrentPlayer, CurrentStage.GroundY, spawn.Position),
             StageCellType.Stalfo => CreateStalfoEnemy(spawn.Position),
             StageCellType.Wizzrobe => CreateWizzrobeEnemy(CurrentPlayer, _projectiles, spawn.Position),
             StageCellType.WallMaster => CreateWallmasterEnemy(CurrentPlayer, spawn.Position),
