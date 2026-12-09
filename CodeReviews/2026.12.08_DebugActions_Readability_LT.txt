@@ -1,0 +1,18 @@
+Leo Tombragel
+12/08/2026
+Sprint 5
+DebugActions.cs
+Uthman
+15 minutes
+
+-put options before debugActions() so it goes:
+    variable -> see that variable get a value -> see a method get called after -> see that methods fuction
+
+-gs for gameplay state isnt bad but spell it out if we wanna be more readable
+-use of comments in Build Options is great, kept it simple
+- a quick comment for WrapIndex would be nice, this is easily the most confusing method I think.
+I though this was for text wrapping at first
+-rest of the functions after that are very readable and pretty obvious. good job
+-having player interact with triforce to trigger victory might be a little messy, maybe extract that
+into a method or something although I dont think its that bad
+-no unused variables or imports, very good!

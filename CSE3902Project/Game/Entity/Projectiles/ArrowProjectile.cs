@@ -58,7 +58,7 @@ public class ArrowProjectile : IProjectile
     public bool IsFacingLeft { get; set; }
     public Vector2 Velocity { get; private set; }
 
-    public ICombatActor Owner { get; }
+    public ICombatActor Owner { get; set;}
     public DamageInfo Damage { get; }
 
     public Rectangle Bounds =>

@@ -12,7 +12,6 @@ namespace CSE3902Project.Game.Entity;
 public class FireProjectile : IProjectile
 {
     private readonly HashSet<ICombatActor> _hitTargets = new();
-    private readonly ICombatActor _owner;
 
     public Sprite Sprite { get; set; }
     public SpriteAnimation Animation { get; set; }
@@ -22,7 +21,7 @@ public class FireProjectile : IProjectile
 
     public bool IsFinished { get; private set; }
     public bool IsFacingLeft { get; private set; }
-    public ICombatActor Owner => _owner!;
+    public ICombatActor Owner {get; set;}
     public DamageInfo Damage { get; }
     public Rectangle Bounds => new(XPosition, YPosition, 16, 42);
     public bool IsCollisionEnabled => !IsFinished;
@@ -62,7 +61,7 @@ public class FireProjectile : IProjectile
         YPosition = startingY + 16;
         IsFacingLeft = isFacingLeft;
         Velocity = new Vector2(isFacingLeft ? -ThrowSpeed : ThrowSpeed, 0.0f);
-        _owner = owner;
+        Owner = owner;
         Damage = new DamageInfo(this, 1, Vector2.Zero, DamageTeam.Player);
 
         Sprite = SpriteFactory.Instance.CreateFireSprite();

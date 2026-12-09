@@ -14,11 +14,13 @@ namespace CSE3902Project.Game.Entity;
 public class BombProjectile : IProjectile
 {
     private const float FuseDuration = 2.0f;
-    private const float ExplosionFrameDuration = 0.12f;
     private const int FrameWidth = 21;
     private const int FrameHeight = 21;
-    private const int FrameStartX = 2;
-    private const int FrameStartY = 104;
+    private const int ExplosionFrameStartX = 2;
+    private const int ExplosionFrameStartY = 104;
+    private const int TickingFrameStartX = 98;
+    private const int TickingFrameStartY = 104;
+
     private const int FrameBufferWidth = 3;
     private const int BombIdleFrame = 4;
 
@@ -32,15 +34,17 @@ public class BombProjectile : IProjectile
     public SpriteAnimation Animation { get; set; }
     public SoundEffectFactory Sound = SoundEffectFactory.Instance;
 
-    public bool IsReturning = false;
+    public bool IsTickingSlow { get; private set; } //bombs ticks slow, then fast, then explodes 
+    public bool IsTickingFast { get; private set; }
     public bool IsExploding { get; private set; }
     public bool HasExploded = false;
     private readonly ICombatActor _owner;
 
-    public ICombatActor Owner => _owner!;
+    public ICombatActor Owner { get; set; }
     public DamageInfo Damage { get; }
-    public Rectangle Bounds => new(XPosition, YPosition, FrameWidth, FrameHeight);
-    public bool IsCollisionEnabled => IsExploding && !IsFinished;
+    public Rectangle Bounds => new(XPosition, YPosition, FrameWidth * 2, FrameHeight * 2);
+    public bool touchingTile = false;
+    public bool IsCollisionEnabled => true;
     public bool IsFinished { get; private set; }
     public bool HasHit(ICombatActor victim)
     {
@@ -57,8 +61,11 @@ public class BombProjectile : IProjectile
         // The explosion can damage each target once while it is active.
     }
 
+//collision for exploding bricks is checked in GameplayState
+//this is for giving the bomb "gravity"
     public void OnHitTile()
     {
+        touchingTile = true;
     }
 
     public bool IsFacingLeft { get; private set; }
@@ -78,6 +85,7 @@ public class BombProjectile : IProjectile
         IsFacingLeft = isFacingLeft;
         Velocity = new Vector2(isFacingLeft ? -ThrowSpeed : ThrowSpeed, 0.0f);
         _owner = owner;
+        Owner = null; //null until the bomb actually explodes
         Damage = new DamageInfo(this, 1, Vector2.Zero, DamageTeam.Player);
 
 
@@ -89,44 +97,75 @@ public class BombProjectile : IProjectile
     {
         var frameStride = FrameWidth + FrameBufferWidth;
         return new Rectangle(
-            FrameStartX + frameIndex * frameStride,
-            FrameStartY,
+            ExplosionFrameStartX + frameIndex * frameStride,
+            ExplosionFrameStartY,
             FrameWidth,
             FrameHeight);
     }
 
     public void Update(GameTime gameTime)
     {
-        if (!IsExploding)
-        {
-            _fuseTimer += (float)gameTime.ElapsedGameTime.TotalSeconds;
-            if (_fuseTimer < FuseDuration) return;
+        if (!touchingTile) YPosition += 1; //simulate gravity
 
-            IsExploding = true;
-            Animation = new SpriteAnimation(
-                Sprite,
-                FrameWidth,
-                FrameHeight,
-                new[] { 2, 1, 0, 3 },
-                0.12f,
-                FrameStartX,
-                FrameStartY,
-                FrameBufferWidth);
-            return;
-        }
-
-        if (!HasExploded)
+        _fuseTimer += (float)gameTime.ElapsedGameTime.TotalSeconds;
+        switch (_fuseTimer)
         {
-            HasExploded = true;
-            Sound.PlayExplosionSfx();
+            case < FuseDuration * 0.75f:
+                if (!IsTickingSlow)
+                {
+                    Animation = new SpriteAnimation(
+                    Sprite,
+                    FrameWidth,
+                    FrameHeight,
+                    2,
+                    0.12f,
+                    TickingFrameStartX,
+                    TickingFrameStartY,
+                    FrameBufferWidth);
+                }
+                IsTickingSlow = true;
+                break;
+
+            case >= FuseDuration * 0.75f and < FuseDuration:
+            if (!IsTickingFast)
+                {
+                    Animation = new SpriteAnimation(
+                    Sprite,
+                    FrameWidth,
+                    FrameHeight,
+                    2,
+                    0.05f,
+                    TickingFrameStartX,
+                    TickingFrameStartY,
+                    FrameBufferWidth);
+                }
+                IsTickingFast = true;
+                break;
+
+            case >= FuseDuration:
+                if (!IsExploding)
+                {
+                    Owner = _owner;
+                    Animation = new SpriteAnimation(
+                    Sprite,
+                    FrameWidth,
+                    FrameHeight,
+                    new[] { 2, 1, 0, 3 },
+                    0.12f,
+                    ExplosionFrameStartX,
+                    ExplosionFrameStartY,
+                    FrameBufferWidth);
+                    Sound.PlayExplosionSfx();
+                }
+                IsExploding = true;
+                if (Animation?.LoopCount > 0)
+                {
+                    IsFinished = true;
+                }
+                break;
         }
 
         Animation?.Update(gameTime);
-        if (Animation?.LoopCount > 0)
-        {
-            IsFinished = true;
-        }
-   
     }
     
     public void Draw(SpriteBatch s)

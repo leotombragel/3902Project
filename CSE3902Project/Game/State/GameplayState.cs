@@ -115,6 +115,12 @@ public class GameplayState : IGameState
         _collisionSystem.Update(CurrentPlayer, _enemies, CurrentStage.SolidRectangles);
 
 
+        //special case for bombs breaking blocks
+        foreach (var projectile in _projectiles.OfType<BombProjectile>())
+        {
+            if (projectile.IsExploding) CurrentStage.ExplodeBlocks(projectile.Bounds);
+        }
+
         _projectiles.RemoveAll(projectile => projectile.IsFinished);
         _attacks.RemoveAll(attack => attack.IsFinished);
         _enemies.RemoveAll(enemy => enemy.IsDead);

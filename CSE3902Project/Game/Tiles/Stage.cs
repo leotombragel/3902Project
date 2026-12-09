@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CSE3902Project.Game.Collision;
 using System.Linq;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -136,6 +137,17 @@ public class Stage
         }
 
         SolidRectangles.AddRange(rectangles);
+    }
+
+    public void ExplodeBlocks(Rectangle explosionBounds)
+    {
+        foreach (var tile in SolidTiles)
+        {
+            if (explosionBounds.Intersects(tile.Bounds) && tile.Type is TileType.Brick)
+            {
+                tile.Hit(CollisionSide.Top);//simulates player hitting the block from below (destroys it)
+            }
+        }
     }
 
     /// <summary>

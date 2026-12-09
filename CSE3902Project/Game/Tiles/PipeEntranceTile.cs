@@ -5,7 +5,7 @@ using Microsoft.Xna.Framework.Graphics;
 
 namespace CSE3902Project.Game.Tiles;
 
-/// A non-solid map marker containing the configuration for a pipe entrance.
+// A non-solid map marker containing the configuration for a pipe entrance.
 public sealed class PipeEntranceTile : ITile
 {
     private const int HitboxDepth = Tile.Size / 4;
