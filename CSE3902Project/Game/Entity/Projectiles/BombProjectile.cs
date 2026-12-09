@@ -61,12 +61,11 @@ public class BombProjectile : IProjectile
         // The explosion can damage each target once while it is active.
     }
 
-//collision for exploding bricks is handled checked in GameplayState
+//collision for exploding bricks is checked in GameplayState
 //this is for giving the bomb "gravity"
     public void OnHitTile()
     {
         touchingTile = true;
-        Console.WriteLine("hit tile");
     }
 
     public bool IsFacingLeft { get; private set; }
@@ -123,7 +122,6 @@ public class BombProjectile : IProjectile
                     TickingFrameStartX,
                     TickingFrameStartY,
                     FrameBufferWidth);
-                    
                 }
                 IsTickingSlow = true;
                 break;
@@ -140,7 +138,6 @@ public class BombProjectile : IProjectile
                     TickingFrameStartX,
                     TickingFrameStartY,
                     FrameBufferWidth);
-                    
                 }
                 IsTickingFast = true;
                 break;
@@ -169,7 +166,6 @@ public class BombProjectile : IProjectile
         }
 
         Animation?.Update(gameTime);
-
     }
     
     public void Draw(SpriteBatch s)
