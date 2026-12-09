@@ -1,0 +1,22 @@
+Leo Tombragel
+12/08/2026
+Sprint 5
+PipeEntranceTile.cs
+Collin
+10 miuntes
+
+-nitpick: triple backslack for comment (I fixed it)
+-Hit, Update, and Draw are empty functions. This many empty functions usually means that
+this could benefit from being its own class or removing/abstracting this somehow
+-nitpick: its good that IsBroken and IsCollisionEnabled are kept together, but I would prefer them to 
+be closer to the beginning of the file especially since Hit, Update, and Draw are not doing anything
+-no extra imports or unused variables, this is good
+-calculation for entrance direction is a little confusing but its good to have an error catcher
+
+-biggest problem is probably the three empty methods
+
+suggetsed change:
+would be nice if this also handled pipe exit. What if they were th same class. This could get complicated,
+but you could reuse the entering pipe animation. Also, it could allow the player to enter back into the
+underground section of the level. Every pipe being a enter and exit give it higher cohesion and might 
+even provide an opportunity to simplify some logic while adding more utility.

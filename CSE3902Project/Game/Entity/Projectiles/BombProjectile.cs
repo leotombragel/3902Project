@@ -106,10 +106,7 @@ public class BombProjectile : IProjectile
 
     public void Update(GameTime gameTime)
     {
-        if (!touchingTile)
-        {
-            YPosition += 1; //simulate gravity
-        }
+        if (!touchingTile) YPosition += 1; //simulate gravity
 
         _fuseTimer += (float)gameTime.ElapsedGameTime.TotalSeconds;
         switch (_fuseTimer)
