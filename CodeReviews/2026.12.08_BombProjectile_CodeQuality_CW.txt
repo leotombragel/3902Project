@@ -1,0 +1,14 @@
+Collin White
+12/09/2026
+Sprint 5
+BombProjectile.cs
+Collin White, Leo Tombragel
+10 minutes
+
+- Nitpicky, but have a state for the bomb ticking speed instead of two seperate variables; Alternatively, have on variable where false is ticking slow
+and true is ticking fast. This could combine to a bomb state with slow, fast, exploding, and finished states.
+- There are some intial variables both above and below the first methods - they should all be together.
+- The gravity effeceted by the bomb is done by each update call. This is okay for now, but it should be based off
+elapsed time - currently, the bomb will fall faster or slower depending on the frame rate
+- After any tile collision the bomb will stop being effected by gravity. this means that even if the tile it collides with
+is gone or destroyed, the bomb still wont move.

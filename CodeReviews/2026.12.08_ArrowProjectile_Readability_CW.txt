@@ -1,0 +1,14 @@
+Collin White
+12/09/2026
+Sprint 5
+ArrowProjectile.cs
+Uthman Wood
+10 miuntes
+
+- Nitpick but the offset and OriginX variables are a little unclear under first read without reading the methods
+- Constructor is good if not a little bit long
+- Some intial viariables are under the constructor - they should be with the rest at the top of the class, especailly since the constructor
+accesses and changes some of those
+- OnHit and OnHitTile do the same thing - so they should be combined into one method
+- A quick comment for HandleRotation would be nice, I am a little confused at first read especailly about if it has hit something - 
+I can't digest what changeing the origin of the arrow does wihtout looking up what that means
